@@ -104,6 +104,7 @@ export function AuthViews({
               email: email.trim(),
               password,
               options: {
+                emailRedirectTo: `${window.location.origin}/login`,
                 data: {
                   username: cleanUsername,
                   display_name: cleanDisplayName,
@@ -148,7 +149,9 @@ export function AuthViews({
       } else if (mode === 'forgot') {
         if (supabaseClient) {
           try {
-            await supabaseClient.auth.resetPasswordForEmail(email.trim());
+            await supabaseClient.auth.resetPasswordForEmail(email.trim(), {
+              redirectTo: `${window.location.origin}/login`,
+            });
             setNotice('Password reset link sent from Supabase.');
             return;
           } catch {
