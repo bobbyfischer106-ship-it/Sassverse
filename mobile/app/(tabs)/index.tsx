@@ -9,7 +9,7 @@ export default function MobileHomeScreen() {
 
   const handleDemo = async () => {
     try {
-      const res = await mobileApi.demoLogin('nova');
+      const res = await mobileApi.demoLogin('explorer');
       await saveMobileToken(res.token);
       setStatus(`Signed in as ${res.profile.display_name}`);
       router.push('/chats');
@@ -25,7 +25,7 @@ export default function MobileHomeScreen() {
       <Text style={styles.subtitle}>{status}</Text>
 
       <Pressable style={styles.primaryBtn} onPress={handleDemo}>
-        <Text style={styles.primaryText}>Enter Live Universe (Nova)</Text>
+        <Text style={styles.primaryText}>Enter SASSVERSE Universe</Text>
       </Pressable>
     </View>
   );

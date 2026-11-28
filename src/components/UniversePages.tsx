@@ -933,7 +933,21 @@ export function ProfileViewPage({
             Default Sarcasm Mode: {SARCASM_MODES[target.sarcasm_default].label}
           </p>
 
-          {target.id !== myProfile.id && (
+          {target.id === myProfile.id ? (
+            <div className="mt-6 flex flex-wrap gap-2">
+              <a
+                href="/app/settings"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.history.pushState({}, '', '/app/settings');
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#8b5cf6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#7c3aed]"
+              >
+                Customize Profile & Avatar
+              </a>
+            </div>
+          ) : (
             <div className="mt-6 flex flex-wrap gap-2">
               {!blocked && (
                 <button
@@ -1164,6 +1178,7 @@ export function SettingsPage({
   onSettingsUpdated: (s: UserSettings) => void;
   onAccountDeleted: () => void;
 }) {
+  const [username, setUsername] = useState(profile.username);
   const [displayName, setDisplayName] = useState(profile.display_name);
   const [bio, setBio] = useState(profile.bio);
   const [statusText, setStatusText] = useState(profile.status_text);
@@ -1171,20 +1186,32 @@ export function SettingsPage({
   const [sarcasmDefault, setSarcasmDefault] = useState<SarcasmMode>(profile.sarcasm_default);
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>(profile.avatar_config);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
-    const res = await api.updateMe({
-      display_name: displayName,
-      bio,
-      status_text: statusText,
-      presence,
-      sarcasm_default: sarcasmDefault,
-      avatar_config: avatarConfig,
-    });
-    onProfileUpdated(res.profile);
-    setSavedMsg('Profile & 3D Avatar updated.');
+    setErrorMsg(null);
+    setSavedMsg(null);
+    try {
+      const cleanUsername = username.trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
+        throw new Error('Username must be 3-24 characters containing lowercase letters, numbers, or underscores.');
+      }
+      const res = await api.updateMe({
+        username: cleanUsername,
+        display_name: displayName.trim(),
+        bio,
+        status_text: statusText,
+        presence,
+        sarcasm_default: sarcasmDefault,
+        avatar_config: avatarConfig,
+      });
+      onProfileUpdated(res.profile);
+      setSavedMsg('Profile identity, username & 3D Avatar updated.');
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update profile.');
+    }
   };
 
   const toggleSetting = async (key: keyof Omit<UserSettings, 'user_id' | 'theme_mode'>) => {
@@ -1217,6 +1244,11 @@ export function SettingsPage({
           {savedMsg}
         </div>
       )}
+      {errorMsg && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200">
+          {errorMsg}
+        </div>
+      )}
 
       <form
         onSubmit={handleSaveProfile}
@@ -1230,6 +1262,34 @@ export function SettingsPage({
               <input
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Custom Display Name"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-white/12 bg-[#11111e] px-3 py-2 text-base text-white sm:text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[#a1a1ba]">Username (@handle)</label>
+              <div className="relative mt-1">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 font-mono-num text-sm text-[#70708e]">
+                  @
+                </span>
+                <input
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                  placeholder="custom_handle"
+                  maxLength={24}
+                  className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#11111e] pl-8 pr-3 py-2 text-base text-white sm:text-sm font-mono-num"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs text-[#a1a1ba]">Status Line</label>
+              <input
+                value={statusText}
+                onChange={(e) => setStatusText(e.target.value)}
+                placeholder="e.g. Navigating asteroid belt"
                 className="mt-1 min-h-[44px] w-full rounded-xl border border-white/12 bg-[#11111e] px-3 py-2 text-base text-white sm:text-sm"
               />
             </div>
@@ -1248,14 +1308,7 @@ export function SettingsPage({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs text-[#a1a1ba]">Status Line</label>
-            <input
-              value={statusText}
-              onChange={(e) => setStatusText(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-white/12 bg-[#11111e] px-3 py-2 text-base text-white sm:text-sm"
-            />
-          </div>
+
 
           <div>
             <label className="block text-xs text-[#a1a1ba]">Bio</label>

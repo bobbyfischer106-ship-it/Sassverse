@@ -201,6 +201,7 @@ export const api = {
     });
   },
   updateMe(body: {
+    username?: string;
     display_name?: string;
     bio?: string;
     status_text?: string;
@@ -214,6 +215,7 @@ export const api = {
     }).catch((err) => {
       if (isHostRoutingFailure(err)) {
         const prof = getClientProfile() ?? clientLogin('explorer').profile;
+        if (body.username) prof.username = body.username;
         if (body.display_name) prof.display_name = body.display_name;
         if (body.bio !== undefined) prof.bio = body.bio;
         if (body.status_text !== undefined) prof.status_text = body.status_text;

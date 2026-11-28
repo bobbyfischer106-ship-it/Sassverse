@@ -51,7 +51,15 @@ export const onboardingSchema = z.object({
 });
 
 export const profileUpdateSchema = z.object({
-  display_name: z.string().trim().min(2).max(48).optional(),
+  display_name: z.string().trim().min(2, 'Display name must be at least 2 characters').max(48).optional(),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(3, 'Username must be at least 3 characters')
+    .max(24, 'Username max 24 characters')
+    .regex(/^[a-z0-9_]+$/, 'Letters, numbers, and underscores only')
+    .optional(),
   bio: z.string().trim().max(240).optional(),
   status_text: z.string().trim().max(80).optional(),
   presence: presenceSchema.optional(),

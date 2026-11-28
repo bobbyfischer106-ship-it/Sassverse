@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { initSupabaseClient } from '../lib/supabase';
 import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import { api, setAuthToken } from '../lib/api';
 import { SARCASM_MODES } from '../shared/sarcasm';
@@ -42,6 +44,15 @@ export function AuthViews({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [supabaseClient, setSupabaseClient] = useState<SupabaseClient | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    initSupabaseClient().then((client) => {
+      if (mounted) setSupabaseClient(client);
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -50,25 +61,100 @@ export function AuthViews({
     setBusy(true);
     try {
       if (mode === 'login') {
-        const res = await api.login({ identifier, password });
-        if (!res.token) {
-          throw new Error('Sign in did not return a session token.');
+        let authenticated = false;
+        // If Supabase client is active and user provided an email, attempt Supabase sign in
+        if (supabaseClient && identifier.includes('@')) {
+          try {
+            const { data: supaAuth, error: supaErr } = await supabaseClient.auth.signInWithPassword({
+              email: identifier.trim(),
+              password,
+            });
+            if (supaErr) {
+              console.warn('Supabase sign-in message:', supaErr.message);
+            } else if (supaAuth.session?.access_token) {
+              const synced = await api.syncSupabaseSession(supaAuth.session.access_token);
+              if (synced.token) {
+                setAuthToken(synced.token);
+                onAuthenticated({ token: synced.token, profile: synced.profile, settings: synced.settings });
+                authenticated = true;
+                return;
+              }
+            }
+          } catch (supaErr) {
+            console.warn('Supabase auth fallback to local:', supaErr);
+          }
         }
-        setAuthToken(res.token);
-        onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
+
+        if (!authenticated) {
+          const res = await api.login({ identifier, password });
+          if (!res.token) {
+            throw new Error('Sign in did not return a session token.');
+          }
+          setAuthToken(res.token);
+          onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
+        }
       } else if (mode === 'signup') {
-        const res = await api.signup({
-          email,
-          username,
-          display_name: displayName,
-          password,
-        });
-        if (!res.token) {
-          throw new Error('Account creation did not return a session token.');
+        const cleanUsername = username.trim().toLowerCase();
+        const cleanDisplayName = displayName.trim();
+        let authenticated = false;
+
+        if (supabaseClient) {
+          try {
+            const { data: supaAuth, error: supaErr } = await supabaseClient.auth.signUp({
+              email: email.trim(),
+              password,
+              options: {
+                data: {
+                  username: cleanUsername,
+                  display_name: cleanDisplayName,
+                },
+              },
+            });
+            if (supaErr) {
+              throw supaErr;
+            }
+            if (supaAuth.session?.access_token) {
+              const synced = await api.syncSupabaseSession(supaAuth.session.access_token);
+              if (synced.token) {
+                setAuthToken(synced.token);
+                onAuthenticated({ token: synced.token, profile: synced.profile, settings: synced.settings });
+                authenticated = true;
+                return;
+              }
+            } else if (supaAuth.user && !supaAuth.session) {
+              setNotice('Verification email sent by Supabase! Please check your inbox to confirm your account.');
+              authenticated = true;
+              return;
+            }
+          } catch (supaErr: unknown) {
+            const msg = supaErr instanceof Error ? supaErr.message : String(supaErr);
+            throw new Error(msg);
+          }
         }
-        setAuthToken(res.token);
-        onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
+
+        if (!authenticated) {
+          const res = await api.signup({
+            email,
+            username: cleanUsername,
+            display_name: cleanDisplayName,
+            password,
+          });
+          if (!res.token) {
+            throw new Error('Account creation did not return a session token.');
+          }
+          setAuthToken(res.token);
+          onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
+        }
       } else if (mode === 'forgot') {
+        if (supabaseClient) {
+          try {
+            await supabaseClient.auth.resetPasswordForEmail(email.trim());
+            setNotice('Password reset link sent from Supabase.');
+            return;
+          } catch {
+            // fallback
+          }
+        }
         const res = await api.forgotPassword(email);
         setNotice(res.message);
       }
@@ -201,7 +287,7 @@ export function AuthViews({
                       required
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="Nova Vance"
+                      placeholder="Your Name"
                       className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/12 bg-[#11111e] px-3.5 py-2.5 text-base text-white placeholder-[#70708e] focus:border-[#8b5cf6] focus:outline-none sm:text-sm"
                     />
                   </div>
@@ -295,6 +381,15 @@ export function OnboardingView({ profile, communities, onComplete }: OnboardingV
     communities.slice(0, 2).map((c) => c.id),
   );
   const [busy, setBusy] = useState(false);
+  const [supabaseClient, setSupabaseClient] = useState<SupabaseClient | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    initSupabaseClient().then((client) => {
+      if (mounted) setSupabaseClient(client);
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
   const [error, setError] = useState<string | null>(null);
 
   const toggleComm = (id: string) => {

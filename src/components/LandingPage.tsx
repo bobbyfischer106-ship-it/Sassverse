@@ -244,7 +244,7 @@ export function LandingPage({
 
               <div className="mt-4 space-y-3">
                 <div className="max-w-md rounded-xl border border-white/10 bg-[#151525] px-4 py-3">
-                  <p className="font-mono-num text-[11px] text-[#60a5fa]">Orion Vale</p>
+                  <p className="font-mono-num text-[11px] text-[#60a5fa]">Stellar Explorer</p>
                   <p className="mt-1 text-sm text-[#f4f4f8]">{samplePrompt}</p>
                 </div>
 

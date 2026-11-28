@@ -21,6 +21,11 @@ let cachedAnonClient: { key: string; client: SupabaseClient } | null = null;
 let cachedAdminClient: { key: string; client: SupabaseClient } | null = null;
 
 export function getPublicSupabaseConfig(): PublicSupabaseConfig {
+  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (url && anonKey) {
+    return { enabled: true, url, anonKey };
+  }
   return { enabled: false, url: null, anonKey: null };
 }
 
@@ -46,7 +51,10 @@ export function getSupabasePublicClient(): SupabaseClient | null {
 export function getSupabaseAdminClient(): SupabaseClient | null {
   const cfg = getPublicSupabaseConfig();
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (!cfg.url || !serviceKey) return null;
+  if (!cfg.url || !serviceKey) {
+    // Fall back to anon key if service role is not provided
+    return getSupabasePublicClient();
+  }
   const cacheKey = `${cfg.url}|${serviceKey}`;
   if (!cachedAdminClient || cachedAdminClient.key !== cacheKey) {
     cachedAdminClient = {
@@ -175,7 +183,7 @@ export function syncSupabaseUserToLocalDb(
       id, email, username, display_name, password_hash, bio, avatar_url,
       avatar_config_json, status_text, presence, sarcasm_default, platform_role,
       onboarding_completed, email_verified, created_at
-    ) VALUES (?, ?, ?, ?, '!supabase-managed!', '', NULL, ?, 'Just landed in SASSVERSE', 'online', 'playful', 'member', 0, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, '!supabase-managed!', '', NULL, ?, 'Just landed in SASSVERSE', 'online', 'playful', 'member', 1, ?, ?)`,
   ).run(
     supaUser.id,
     normEmail,

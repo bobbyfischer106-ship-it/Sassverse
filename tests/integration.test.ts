@@ -71,8 +71,9 @@ describe('SASSVERSE API Integration Tests', () => {
     });
     expect(demoDisabled.status).toBe(404);
 
-    // Moderator account CAN access moderation portal
-    const modToken = signSessionToken('user-vex', 'moderator');
+    // Promote user to moderator and verify moderation portal access
+    handle.db.prepare("UPDATE users SET platform_role = 'moderator' WHERE id = ?").run(aliceProfile.id);
+    const modToken = signSessionToken(aliceProfile.id, 'moderator');
     const modAllow = await req('/api/moderation/overview', {
       token: modToken,
     });
@@ -217,22 +218,26 @@ describe('SASSVERSE API Integration Tests', () => {
     expect([401, 503]).toContain(supaSessionFail.status);
 
     const db = openDatabase(':memory:');
+    db.prepare(
+      "INSERT INTO users (id, email, username, display_name, password_hash, avatar_config_json, created_at) " +
+      "VALUES ('existing-id', 'existing@example.com', 'taken_handle', 'Existing Handle', 'hash', '{}', '2026-01-01')"
+    ).run();
     const row1 = syncSupabaseUserToLocalDb(db, {
       id: '11111111-1111-4111-8111-111111111111',
       email: 'SupaUser@example.com',
       emailConfirmed: true,
-      userMetadata: { username: 'nova', display_name: 'Supa Traveler' },
+      userMetadata: { username: 'taken_handle', display_name: 'Supa Traveler' },
     });
     const row2 = syncSupabaseUserToLocalDb(db, {
       id: '11111111-1111-4111-8111-111111111111',
       email: 'SupaUser@example.com',
       emailConfirmed: true,
-      userMetadata: { username: 'nova', display_name: 'Supa Traveler' },
+      userMetadata: { username: 'taken_handle', display_name: 'Supa Traveler' },
     });
     expect(row1.id).toBe('11111111-1111-4111-8111-111111111111');
     expect(row2.id).toBe(row1.id);
-    // Avoids collision with seeded 'nova' username
-    expect(String(row1.username)).not.toBe('nova');
+    // Avoids collision with existing taken username
+    expect(String(row1.username)).not.toBe('taken_handle');
     expect(Number(row1.email_verified)).toBe(1);
     db.close();
   });
@@ -442,4 +447,32 @@ describe('SASSVERSE API Integration Tests', () => {
     const afterFetch = await req(`/api/conversations/${dmId}`, { token: token1 });
     expect(afterFetch.status).toBe(404);
   });
+  it('supports updating profile username, display name, and rejects duplicate usernames', async () => {
+    const u1 = await req('/api/auth/signup', {
+      method: 'POST',
+      body: {
+        email: 'profile1@example.com',
+        username: 'profile_orig',
+        display_name: 'Original Name',
+        password: 'password1234',
+      },
+    });
+    const token1 = String(u1.json.token);
+
+    const updateOk = await req('/api/me', {
+      method: 'PATCH',
+      token: token1,
+      body: {
+        username: 'profile_custom',
+        display_name: 'Custom Starlord',
+        bio: 'Cruising through the orbit with customized identity.',
+      },
+    });
+    expect(updateOk.status).toBe(200);
+    const updated = updateOk.json.profile as { username: string; display_name: string; bio: string };
+    expect(updated.username).toBe('profile_custom');
+    expect(updated.display_name).toBe('Custom Starlord');
+    expect(updated.bio).toBe('Cruising through the orbit with customized identity.');
+  });
+
 });

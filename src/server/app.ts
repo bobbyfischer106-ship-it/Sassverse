@@ -91,6 +91,7 @@ export interface SassverseServerHandle {
   app: express.Express;
   server: http.Server;
   wss: WebSocketServer;
+  db: DatabaseSync;
   close: () => Promise<void>;
 }
 
@@ -471,7 +472,7 @@ export function createSassverseServer(options?: { dbPath?: string }): SassverseS
     const d = parsed.data;
     db.prepare(
       `UPDATE users
-       SET display_name = ?, bio = ?, status_text = ?, sarcasm_default = ?,
+       SET username = ?, display_name = ?, bio = ?, status_text = ?, presence = ?, sarcasm_default = ?, avatar_config_json = ?
            avatar_config_json = ?, onboarding_completed = 1
        WHERE id = ?`,
     ).run(
@@ -518,11 +519,22 @@ export function createSassverseServer(options?: { dbPath?: string }): SassverseS
     const d = parsed.data;
     const current = db.prepare('SELECT * FROM users WHERE id = ?').get(userId) as Record<string, unknown>;
 
+    if (d.username && d.username !== String(current.username)) {
+      const existing = db
+        .prepare('SELECT id FROM users WHERE LOWER(username) = ? AND id != ?')
+        .get(d.username.toLowerCase(), userId);
+      if (existing) {
+        res.status(409).json({ error: 'Username is already taken by another cosmic traveler.' });
+        return;
+      }
+    }
+
     db.prepare(
       `UPDATE users
-       SET display_name = ?, bio = ?, status_text = ?, presence = ?, sarcasm_default = ?, avatar_config_json = ?
+       SET username = ?, display_name = ?, bio = ?, status_text = ?, presence = ?, sarcasm_default = ?, avatar_config_json = ?
        WHERE id = ?`,
     ).run(
+      d.username ?? String(current.username),
       d.display_name ?? String(current.display_name),
       d.bio ?? String(current.bio),
       d.status_text ?? String(current.status_text),
@@ -2008,7 +2020,7 @@ export function createSassverseServer(options?: { dbPath?: string }): SassverseS
     db.close();
   }
 
-  return { app, server, wss, close };
+  return { app, server, wss, db, close };
 }
 
 export function resolveDistPath(): string {

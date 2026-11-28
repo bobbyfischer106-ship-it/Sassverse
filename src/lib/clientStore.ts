@@ -35,7 +35,7 @@ export const DEFAULT_COMMUNITIES: Community[] = [
     orbit_radius: 7.2,
     orbit_speed: 0.12,
     planet_size: 1.1,
-    owner_id: 'user-nova',
+    owner_id: null,
     created_at: new Date(Date.now() - 864000000).toISOString(),
     member_count: 24,
     online_count: 8,
@@ -55,7 +55,7 @@ export const DEFAULT_COMMUNITIES: Community[] = [
     orbit_radius: 11.4,
     orbit_speed: 0.08,
     planet_size: 1.25,
-    owner_id: 'user-kaia',
+    owner_id: null,
     created_at: new Date(Date.now() - 864000000).toISOString(),
     member_count: 18,
     online_count: 6,
@@ -75,7 +75,7 @@ export const DEFAULT_COMMUNITIES: Community[] = [
     orbit_radius: 15.2,
     orbit_speed: 0.05,
     planet_size: 1.0,
-    owner_id: 'user-vex',
+    owner_id: null,
     created_at: new Date(Date.now() - 864000000).toISOString(),
     member_count: 32,
     online_count: 12,
@@ -214,31 +214,12 @@ export function getClientConversations(profile: Profile): Conversation[] {
       community_id: 'comm-roast',
       chat_theme: 'nebula',
       sarcasm_mode: 'sarcastic',
-      created_by: 'user-nova',
+      created_by: null,
       pinned_message_id: null,
       created_at: new Date(Date.now() - 3600000).toISOString(),
       updated_at: new Date().toISOString(),
       unread_count: 0,
-      last_message: {
-        id: 'msg-init-1',
-        conversation_id: 'conv-comm-roast',
-        sender_id: 'user-nova',
-        sender_username: 'nova',
-        sender_display_name: 'Nova Vance',
-        sender_avatar_config: DEFAULT_AVATAR,
-        body: 'Welcome to SASSVERSE orbit! Calibration active.',
-        message_type: 'text',
-        metadata: null,
-        reply_to_id: null,
-        reply_preview: null,
-        client_nonce: null,
-        is_pinned: false,
-        created_at: new Date(Date.now() - 1800000).toISOString(),
-        edited_at: null,
-        deleted_at: null,
-        reactions: [],
-        attachments: [],
-      },
+      last_message: null,
       members: [
         {
           user_id: profile.id,
@@ -258,7 +239,7 @@ export function getClientConversations(profile: Profile): Conversation[] {
       community_id: 'comm-dry',
       chat_theme: 'cyber_cyan',
       sarcasm_mode: 'dry',
-      created_by: 'user-kaia',
+      created_by: null,
       pinned_message_id: null,
       created_at: new Date(Date.now() - 3600000).toISOString(),
       updated_at: new Date().toISOString(),
@@ -290,30 +271,7 @@ export function getClientMessages(conversationId: string): Message[] {
       return JSON.parse(raw) as Message[];
     } catch {}
   }
-
-  const initial: Message[] = [
-    {
-      id: `msg-${conversationId}-1`,
-      conversation_id: conversationId,
-      sender_id: 'user-nova',
-      sender_username: 'nova',
-      sender_display_name: 'Nova Vance',
-      sender_avatar_config: DEFAULT_AVATAR,
-      body: 'Welcome to this orbit channel! Say hi or test out a witty roast.',
-      message_type: 'text',
-      metadata: null,
-      reply_to_id: null,
-      reply_preview: null,
-      client_nonce: null,
-      is_pinned: false,
-      created_at: new Date(Date.now() - 600000).toISOString(),
-      edited_at: null,
-      deleted_at: null,
-      reactions: [{ emoji: '✨', count: 1, reacted_by_me: false, user_ids: ['user-nova'] }],
-      attachments: [],
-    },
-  ];
-
+  const initial: Message[] = [];
   localStorage.setItem(`${STORAGE_KEY_MSGS_PREFIX}${conversationId}`, JSON.stringify(initial));
   return initial;
 }

@@ -124,7 +124,7 @@ export function initSchema(db: DatabaseSync): void {
       orbit_radius REAL NOT NULL,
       orbit_speed REAL NOT NULL,
       planet_size REAL NOT NULL,
-      owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      owner_id TEXT REFERENCES users(id) ON DELETE SET NULL,
       created_at TEXT NOT NULL
     );
 
@@ -139,7 +139,7 @@ export function initSchema(db: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS community_announcements (
       id TEXT PRIMARY KEY,
       community_id TEXT NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
-      author_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      author_id TEXT REFERENCES users(id) ON DELETE SET NULL,
       title TEXT NOT NULL,
       body TEXT NOT NULL,
       pinned INTEGER NOT NULL DEFAULT 0,
@@ -154,7 +154,7 @@ export function initSchema(db: DatabaseSync): void {
       chat_theme TEXT NOT NULL DEFAULT 'obsidian',
       sarcasm_mode TEXT NOT NULL DEFAULT 'playful',
       pinned_message_id TEXT,
-      created_by TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -385,7 +385,7 @@ export function listCommunitiesForUser(db: DatabaseSync, viewerId: string | null
       planet_size: Number(row.planet_size),
       member_count: Number(row.member_count ?? 0),
       online_count: Number(row.online_count ?? 0),
-      owner_id: String(row.owner_id),
+      owner_id: row.owner_id ? String(row.owner_id) : 'system',
       is_member: Boolean(role),
       my_role: role,
       default_conversation_id: row.default_conversation_id ? String(row.default_conversation_id) : null,
@@ -722,162 +722,49 @@ export function listAuditLogs(db: DatabaseSync): AuditLogEntry[] {
 }
 
 export function seedUniverseIfEmpty(db: DatabaseSync): void {
-  const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM users').get() as { cnt: number };
+  // Purge any dummy seeded users and orphaned dummy records from prior database runs
+  try {
+    db.prepare(`
+      DELETE FROM users WHERE id IN (
+        'user-nova', 'user-vex', 'user-kaia', 'user-orion', 'user-lyra', 'user-juno', 'user-milo',
+        '00000000-0000-0000-0000-000000000001'
+      ) OR email LIKE '%@sassverse.app' OR username IN ('nova', 'vex', 'kaia', 'orion', 'lyra', 'juno', 'milo')
+    `).run();
+
+    db.prepare(`
+      DELETE FROM community_members WHERE user_id IN (
+        'user-nova', 'user-vex', 'user-kaia', 'user-orion', 'user-lyra', 'user-juno', 'user-milo'
+      )
+    `).run();
+
+    db.prepare(`
+      DELETE FROM conversation_members WHERE user_id IN (
+        'user-nova', 'user-vex', 'user-kaia', 'user-orion', 'user-lyra', 'user-juno', 'user-milo'
+      )
+    `).run();
+
+    db.prepare(`
+      DELETE FROM conversations WHERE created_by IN (
+        'user-nova', 'user-vex', 'user-kaia', 'user-orion', 'user-lyra', 'user-juno', 'user-milo'
+      ) AND type IN ('direct', 'group')
+    `).run();
+
+    db.prepare(`
+      UPDATE communities SET owner_id = NULL WHERE owner_id IN (
+        'user-nova', 'user-vex', 'user-kaia', 'user-orion', 'user-lyra', 'user-juno', 'user-milo'
+      )
+    `).run();
+  } catch {
+    // best-effort cleanup
+  }
+
+  const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM communities').get() as { cnt: number };
   if (countRow.cnt > 0) return;
 
   const baseTime = Date.now() - 1000 * 60 * 60 * 6;
   const isoAt = (offsetMin: number) => new Date(baseTime + offsetMin * 60_000).toISOString();
 
-  const demoPasswordHash = hashPassword(crypto.randomBytes(24).toString('hex'));
-
-  const users = [
-    {
-      id: 'user-nova',
-      email: 'nova@sassverse.app',
-      username: 'nova',
-      display_name: 'Nova Vance',
-      bio: 'Curator of questionable takes and crisp 3D interfaces.',
-      status_text: 'Sarcasm calibrated to 75%',
-      presence: 'online',
-      sarcasm_default: 'sarcastic',
-      platform_role: 'member',
-      avatar: {
-        archetype: 'saturn',
-        primaryColor: '#8b5cf6',
-        accentColor: '#22d3ee',
-        accessory: 'halo',
-        glowIntensity: 1.0,
-      },
-    },
-    {
-      id: 'user-vex',
-      email: 'vex@sassverse.app',
-      username: 'vex',
-      display_name: 'Vex Sterling',
-      bio: 'Orbit safety steward & deadpan enforcement specialist.',
-      status_text: 'Reviewing the chaos logs',
-      presence: 'online',
-      sarcasm_default: 'dry',
-      platform_role: 'moderator',
-      avatar: {
-        archetype: 'monolith',
-        primaryColor: '#60a5fa',
-        accentColor: '#8b5cf6',
-        accessory: 'crown',
-        glowIntensity: 0.9,
-      },
-    },
-    {
-      id: 'user-kaia',
-      email: 'kaia@sassverse.app',
-      username: 'kaia',
-      display_name: 'Kaia Solis',
-      bio: 'Shader tinkerer, espresso apologist, reluctant morning person.',
-      status_text: 'Debugging vertex normals',
-      presence: 'online',
-      sarcasm_default: 'playful',
-      platform_role: 'member',
-      avatar: {
-        archetype: 'crystal',
-        primaryColor: '#22d3ee',
-        accentColor: '#f472b6',
-        accessory: 'orbiters',
-        glowIntensity: 1.1,
-      },
-    },
-    {
-      id: 'user-orion',
-      email: 'orion@sassverse.app',
-      username: 'orion',
-      display_name: 'Orion Vale',
-      bio: 'Dry wit specialist. Allergies: meetings that could be one reaction.',
-      status_text: 'In mild disbelief',
-      presence: 'idle',
-      sarcasm_default: 'dry',
-      platform_role: 'member',
-      avatar: {
-        archetype: 'prism',
-        primaryColor: '#a78bfa',
-        accentColor: '#60a5fa',
-        accessory: 'wings',
-        glowIntensity: 0.85,
-      },
-    },
-    {
-      id: 'user-juno',
-      email: 'juno@sassverse.app',
-      username: 'juno',
-      display_name: 'Juno Park',
-      bio: 'Midnight synth loops and overly dramatic hot takes.',
-      status_text: 'Producing orbital basslines',
-      presence: 'online',
-      sarcasm_default: 'chaotic',
-      platform_role: 'member',
-      avatar: {
-        archetype: 'orb',
-        primaryColor: '#f472b6',
-        accentColor: '#f59e0b',
-        accessory: 'halo',
-        glowIntensity: 1.2,
-      },
-    },
-    {
-      id: 'user-milo',
-      email: 'milo@sassverse.app',
-      username: 'milo',
-      display_name: 'Milo Reyes',
-      bio: 'Type nerd, coffee roaster, certified reply-guy.',
-      status_text: 'Kerning the galaxy',
-      presence: 'dnd',
-      sarcasm_default: 'playful',
-      platform_role: 'member',
-      avatar: {
-        archetype: 'orb',
-        primaryColor: '#f59e0b',
-        accentColor: '#22d3ee',
-        accessory: 'none',
-        glowIntensity: 0.75,
-      },
-    },
-  ];
-
-  const insertUser = db.prepare(`
-    INSERT INTO users (
-      id, email, username, display_name, password_hash, bio, avatar_url,
-      avatar_config_json, status_text, presence, sarcasm_default, platform_role,
-      onboarding_completed, email_verified, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, 1, 1, ?)
-  `);
-
-  const insertSettings = db.prepare('INSERT INTO user_settings (user_id) VALUES (?)');
-
-  for (const u of users) {
-    insertUser.run(
-      u.id,
-      u.email,
-      u.username,
-      u.display_name,
-      demoPasswordHash,
-      u.bio,
-      JSON.stringify(u.avatar),
-      u.status_text,
-      u.presence,
-      u.sarcasm_default,
-      u.platform_role,
-      isoAt(0),
-    );
-    insertSettings.run(u.id);
-  }
-
-  // Friendships for Nova
-  const insertFriend = db.prepare(
-    'INSERT INTO friend_requests (id, from_user_id, to_user_id, status, created_at) VALUES (?, ?, ?, ?, ?)',
-  );
-  insertFriend.run('fr-1', 'user-nova', 'user-kaia', 'accepted', isoAt(5));
-  insertFriend.run('fr-2', 'user-orion', 'user-nova', 'accepted', isoAt(6));
-  insertFriend.run('fr-3', 'user-juno', 'user-nova', 'pending', isoAt(20));
-
-  // Communities (3D Planets)
+  // 5 Public Cosmic Starter Orbits with NO dummy users
   const communities = [
     {
       id: 'comm-roast',
@@ -885,14 +772,13 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
       name: 'Nebula Roasting Club',
       tagline: 'Consensual banter, sharp timing, zero weak comebacks.',
       description:
-        'Our flagship orbit for playful roasting, overly confident predictions, and the occasional heartfelt compliment disguised as sarcasm.',
+        'Our flagship orbit for playful roasting, overly confident predictions, and witty banter.',
       category: 'Banter',
       planet_color: '#8b5cf6',
       accent_color: '#22d3ee',
       orbit_radius: 5.4,
       orbit_speed: 0.14,
       planet_size: 1.05,
-      owner_id: 'user-nova',
       theme: 'nebula',
       sarcasm: 'sarcastic',
     },
@@ -902,14 +788,13 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
       name: 'Dry Wit Syndicate',
       tagline: 'Exclamation marks strictly rationed.',
       description:
-        'A serene refuge for deadpan observation, understated comedy, and calmly surviving absurd group chats.',
+        'A serene refuge for deadpan observation, understated comedy, and calm cosmic irony.',
       category: 'Humor',
       planet_color: '#60a5fa',
       accent_color: '#a78bfa',
       orbit_radius: 7.8,
       orbit_speed: 0.1,
       planet_size: 0.92,
-      owner_id: 'user-orion',
       theme: 'obsidian',
       sarcasm: 'dry',
     },
@@ -919,14 +804,13 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
       name: 'Midnight Synth Lab',
       tagline: 'Analog warmth, orbital basslines, 2 AM demos.',
       description:
-        'Late-night sound designers, producers, and ambient builders trading stems, critiques, and caffeine metrics.',
+        'Late-night sound designers, producers, and ambient builders trading stems and audio craft.',
       category: 'Music',
       planet_color: '#f472b6',
       accent_color: '#f59e0b',
       orbit_radius: 10.3,
       orbit_speed: 0.08,
       planet_size: 1.15,
-      owner_id: 'user-juno',
       theme: 'velvet_rose',
       sarcasm: 'playful',
     },
@@ -936,14 +820,13 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
       name: 'Design Crit Orbit',
       tagline: 'Honest pixel critiques without corporate fluff.',
       description:
-        'Builders, motion nerds, and UI craftspeople reviewing typography, 3D shaders, and micro-interactions in real time.',
+        'Builders, motion nerds, and UI craftspeople reviewing typography, 3D shaders, and micro-interactions.',
       category: 'Craft',
       planet_color: '#22d3ee',
       accent_color: '#60a5fa',
       orbit_radius: 12.8,
       orbit_speed: 0.065,
       planet_size: 0.96,
-      owner_id: 'user-kaia',
       theme: 'cyber_cyan',
       sarcasm: 'playful',
     },
@@ -953,14 +836,13 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
       name: 'Chaos Engineers',
       tagline: 'Breaking staging on purpose since Tuesday.',
       description:
-        'Systems thinkers, WebGL tinkerers, and nocturnal debuggers turning production postmortems into stand-up sets.',
+        'Systems thinkers, WebGL tinkerers, and nocturnal debuggers turning bugs into cosmic comedy.',
       category: 'Tech',
       planet_color: '#f59e0b',
       accent_color: '#8b5cf6',
       orbit_radius: 15.2,
       orbit_speed: 0.05,
       planet_size: 1.0,
-      owner_id: 'user-vex',
       theme: 'solar_amber',
       sarcasm: 'chaotic',
     },
@@ -970,22 +852,14 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
     INSERT INTO communities (
       id, slug, name, tagline, description, category, visibility,
       planet_color, accent_color, orbit_radius, orbit_speed, planet_size, owner_id, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, 'public', ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, 'public', ?, ?, ?, ?, ?, NULL, ?)
   `);
-  const insertCommMem = db.prepare(
-    'INSERT INTO community_members (community_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)',
-  );
+
   const insertConv = db.prepare(`
     INSERT INTO conversations (
       id, type, title, community_id, chat_theme, sarcasm_mode, created_by, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)
   `);
-  const insertConvMem = db.prepare(
-    'INSERT INTO conversation_members (conversation_id, user_id, role, last_read_at, joined_at) VALUES (?, ?, ?, ?, ?)',
-  );
-  const insertAnn = db.prepare(
-    'INSERT INTO community_announcements (id, community_id, author_id, title, body, pinned, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  );
 
   for (const c of communities) {
     insertComm.run(
@@ -1000,7 +874,6 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
       c.orbit_radius,
       c.orbit_speed,
       c.planet_size,
-      c.owner_id,
       isoAt(10),
     );
     const channelId = `conv-${c.id}`;
@@ -1011,203 +884,8 @@ export function seedUniverseIfEmpty(db: DatabaseSync): void {
       c.id,
       c.theme,
       c.sarcasm,
-      c.owner_id,
       isoAt(10),
       isoAt(120),
     );
-    for (const u of users) {
-      const role = u.id === c.owner_id ? 'owner' : u.id === 'user-vex' ? 'moderator' : 'member';
-      if (u.id === 'user-nova' || u.id === c.owner_id || u.id === 'user-kaia' || u.id === 'user-vex') {
-        insertCommMem.run(c.id, u.id, role, isoAt(12));
-        insertConvMem.run(channelId, u.id, role, isoAt(110), isoAt(12));
-      }
-    }
-    insertAnn.run(
-      `ann-${c.id}`,
-      c.id,
-      c.owner_id,
-      `Welcome to ${c.name}`,
-      `${c.tagline} Keep comebacks sharp, consensual, and within orbit guidelines.`,
-      1,
-      isoAt(15),
-    );
   }
-
-  // Direct & Group Conversations for Nova
-  insertConv.run(
-    'conv-dm-kaia',
-    'direct',
-    null,
-    null,
-    'cyber_cyan',
-    'playful',
-    'user-nova',
-    isoAt(30),
-    isoAt(305),
-  );
-  insertConvMem.run('conv-dm-kaia', 'user-nova', 'member', isoAt(290), isoAt(30));
-  insertConvMem.run('conv-dm-kaia', 'user-kaia', 'member', isoAt(305), isoAt(30));
-
-  insertConv.run(
-    'conv-dm-orion',
-    'direct',
-    null,
-    null,
-    'obsidian',
-    'dry',
-    'user-orion',
-    isoAt(40),
-    isoAt(280),
-  );
-  insertConvMem.run('conv-dm-orion', 'user-nova', 'member', isoAt(280), isoAt(40));
-  insertConvMem.run('conv-dm-orion', 'user-orion', 'member', isoAt(280), isoAt(40));
-
-  insertConv.run(
-    'conv-group-orbit',
-    'group',
-    'Late Night Orbit',
-    null,
-    'nebula',
-    'sarcastic',
-    'user-nova',
-    isoAt(45),
-    isoAt(320),
-  );
-  insertConvMem.run('conv-group-orbit', 'user-nova', 'owner', isoAt(310), isoAt(45));
-  insertConvMem.run('conv-group-orbit', 'user-kaia', 'member', isoAt(320), isoAt(45));
-  insertConvMem.run('conv-group-orbit', 'user-orion', 'member', isoAt(315), isoAt(45));
-  insertConvMem.run('conv-group-orbit', 'user-juno', 'member', isoAt(320), isoAt(45));
-
-  const insertMsg = db.prepare(`
-    INSERT INTO messages (
-      id, conversation_id, sender_id, body, reply_to_id, is_pinned, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-
-  insertMsg.run(
-    'msg-1',
-    'conv-group-orbit',
-    'user-orion',
-    'Did anyone else schedule "quick 15-minute sync" that mysteriously lasted two hours, or am I uniquely blessed?',
-    null,
-    0,
-    isoAt(300),
-  );
-  insertMsg.run(
-    'msg-2',
-    'conv-group-orbit',
-    'user-kaia',
-    'I muted my mic, built an entire GLSL atmosphere shader, and came back while they were still sharing screen.',
-    'msg-1',
-    1,
-    isoAt(308),
-  );
-  insertMsg.run(
-    'msg-3',
-    'conv-group-orbit',
-    'user-juno',
-    'Peak productivity honestly. Drop the shader link before Vex notices we are avoiding sprint planning.',
-    'msg-2',
-    0,
-    isoAt(318),
-  );
-  insertMsg.run(
-    'msg-4',
-    'conv-dm-kaia',
-    'user-kaia',
-    'Updated the planet rim lighting. Looks ridiculously crisp in dark mode now.',
-    null,
-    0,
-    isoAt(295),
-  );
-  insertMsg.run(
-    'msg-5',
-    'conv-dm-kaia',
-    'user-nova',
-    'Careful, complimenting your own shader violates at least two laws of Dry Wit Syndicate.',
-    'msg-4',
-    0,
-    isoAt(302),
-  );
-  insertMsg.run(
-    'msg-6',
-    'conv-dm-orion',
-    'user-orion',
-    'Good news: I finished my coffee before noon. Bad news: that was the highlight of my Tuesday.',
-    null,
-    0,
-    isoAt(275),
-  );
-  insertMsg.run(
-    'msg-7',
-    'conv-comm-roast',
-    'user-nova',
-    'Welcome to Nebula Roasting Club. Remember: Sarcasm Mode goes up to Chaotic, manners stay intact.',
-    null,
-    1,
-    isoAt(240),
-  );
-  insertMsg.run(
-    'msg-8',
-    'conv-comm-roast',
-    'user-kaia',
-    'Also try the Witty AI drawer on a tough roast — it never auto-sends so you still get plausible deniability.',
-    'msg-7',
-    0,
-    isoAt(250),
-  );
-
-  db.prepare('UPDATE conversations SET pinned_message_id = ? WHERE id = ?').run(
-    'msg-2',
-    'conv-group-orbit',
-  );
-  db.prepare('UPDATE conversations SET pinned_message_id = ? WHERE id = ?').run(
-    'msg-7',
-    'conv-comm-roast',
-  );
-
-  const insertReact = db.prepare(
-    'INSERT INTO message_reactions (message_id, user_id, emoji, created_at) VALUES (?, ?, ?, ?)',
-  );
-  insertReact.run('msg-2', 'user-nova', '🔥', isoAt(309));
-  insertReact.run('msg-2', 'user-juno', '🚀', isoAt(310));
-  insertReact.run('msg-3', 'user-orion', '💀', isoAt(319));
-
-  const insertNotif = db.prepare(
-    'INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-  );
-  insertNotif.run(
-    'notif-1',
-    'user-nova',
-    'friend_request',
-    'Incoming Orbit Request',
-    'Juno Park wants to link orbits with you.',
-    '/app/friends',
-    0,
-    isoAt(310),
-  );
-  insertNotif.run(
-    'notif-2',
-    'user-nova',
-    'mention',
-    'Late Night Orbit',
-    'Juno Park replied in Late Night Orbit.',
-    '/app/chats/conv-group-orbit',
-    0,
-    isoAt(318),
-  );
-
-  db.prepare(
-    `INSERT INTO content_reports (
-      id, reporter_id, target_type, target_id, reason, details, status, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, 'open', ?)`,
-  ).run(
-    'rep-demo-1',
-    'user-orion',
-    'message',
-    'msg-3',
-    'Playful test report',
-    'Sample report queued for demonstrating the Moderation & Audit portal.',
-    isoAt(319),
-  );
 }
