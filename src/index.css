@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --sv-void: #f5f6fb;
+    --sv-obsidian: #eceef7;
+    --sv-surface-1: #ffffff;
+    --sv-surface-2: #e4e7f4;
+    --sv-text-primary: #0d0e1a;
+    --sv-text-secondary: #4a4f69;
+    --sv-text-muted: #6c728f;
+    --sv-accent: #7c3aed;
+    --sv-accent-blue: #2563eb;
+    --sv-accent-cyan: #0891b2;
+    --sv-border: rgba(15, 23, 42, 0.1);
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --sv-void: #05050a;
+    --sv-obsidian: #0b0b14;
+    --sv-surface-1: #11111e;
+    --sv-surface-2: #18182b;
+    --sv-text-primary: #f4f4f8;
+    --sv-text-secondary: #a1a1ba;
+    --sv-text-muted: #70708e;
+    --sv-accent: #8b5cf6;
+    --sv-accent-blue: #60a5fa;
+    --sv-accent-cyan: #22d3ee;
+    --sv-border: rgba(255, 255, 255, 0.08);
+  }
+
+  html,
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--sv-void);
+    color: var(--sv-text-primary);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(161, 161, 186, 0.22) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(161, 161, 186, 0.22);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.45);
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+    width: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

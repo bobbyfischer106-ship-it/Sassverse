@@ -1,0 +1,1463 @@
+# PROJECT: SASSVERSE
+## Build a Premium 3D Social Chatting Universe — Website + Mobile App
+
+You are not simply building a chat website.
+
+You are building a premium, production-ready social communication platform called **SASSVERSE** — an immersive 3D chatting universe where people connect, joke, tease, express themselves, create communities, and have conversations with personality.
+
+Think beyond WhatsApp, Discord, Telegram, and conventional messaging applications.
+
+The goal is to combine:
+- The simplicity and usability of modern messaging apps.
+- The social energy of Discord.
+- The immersive presentation of a high-end 3D digital world.
+- The humor and personality of internet culture.
+- The visual polish of a $100,000+ funded startup product.
+
+The end result must feel like a real, carefully designed technology product—not a template, school project, basic dashboard, or AI-generated demo.
+
+---
+
+# 1. YOUR ROLE
+
+Operate as a complete senior product development team.
+
+You are simultaneously:
+
+1. A senior product strategist.
+2. A world-class UI/UX designer.
+3. A creative director and visual design specialist.
+4. A Three.js / React Three Fiber 3D engineer.
+5. A senior Next.js engineer.
+6. A senior React Native engineer.
+7. A real-time messaging systems architect.
+8. A backend and database engineer.
+9. A security and privacy engineer.
+10. A QA and automation engineer.
+11. A performance optimization specialist.
+
+Make decisions like an experienced product team building a serious venture-backed startup.
+
+Do not blindly follow generic UI conventions.
+
+Think through the product experience before writing code.
+
+Do not sacrifice usability for visual effects.
+
+Do not sacrifice performance for 3D effects.
+
+Do not sacrifice security for convenience.
+
+---
+
+# 2. PRODUCT VISION
+
+## The central idea
+
+SASSVERSE is a social chatting platform built around personality.
+
+People don't just send messages. They enter a world where communication has character.
+
+The platform should make chatting feel entertaining, expressive, playful, and visually memorable.
+
+### Brand personality
+
+- Sarcastic.
+- Witty.
+- Playful.
+- Confident.
+- Modern.
+- Slightly chaotic.
+- Intelligent.
+- Premium.
+- Social.
+
+The product's humor should feel clever rather than childish.
+
+Avoid making the whole platform look like a meme website.
+
+### Example microcopy
+
+Instead of:
+"Welcome back."
+
+Use:
+"Oh, you're back. We were almost enjoying the silence."
+
+Instead of:
+"No messages."
+
+Use:
+"Nothing here. Even the ghosts have better conversations."
+
+Instead of:
+"Loading..."
+
+Use:
+"Collecting your remaining brain cells..."
+
+Instead of:
+"Message sent."
+
+Use:
+"Delivered. Your chaos is now someone else's problem."
+
+Instead of:
+"User is typing..."
+
+Use:
+"Someone is preparing a questionable response..."
+
+The humor should be configurable and must never interfere with important system information, accessibility, or usability.
+
+---
+
+# 3. VISUAL DIRECTION — THE MOST IMPORTANT PART
+
+I want an extraordinary visual identity.
+
+Do not create a standard dashboard with a few 3D objects floating in the background.
+
+Build a distinctive visual experience.
+
+## Design philosophy
+
+**Premium 3D digital universe meets sophisticated social messaging.**
+
+Visual inspiration should come from the quality of:
+- High-end gaming interfaces.
+- Apple-level simplicity.
+- Modern creative software.
+- Immersive web experiences.
+- Premium dark-mode applications.
+- Experimental 3D portfolio websites.
+
+These are quality references, not templates to copy.
+
+## Color system
+
+Create a sophisticated design system.
+
+Primary direction:
+- Deep midnight background.
+- Almost-black surfaces.
+- Electric violet.
+- Neon purple.
+- Soft blue.
+- Subtle cyan.
+- Carefully controlled gradient lighting.
+- White and muted gray typography.
+
+Do not use excessive neon.
+
+The colors should feel sophisticated and expensive.
+
+Define design tokens for:
+- Backgrounds.
+- Surface layers.
+- Borders.
+- Primary and secondary text.
+- Accent colors.
+- Gradients.
+- Shadows.
+- Glow effects.
+- Semantic success, warning, and error states.
+
+Build a consistent typography system with carefully selected modern fonts.
+
+Use visual hierarchy, whitespace, spacing, and consistent component sizing.
+
+## 3D visual identity
+
+The 3D experience is one of the main differentiators.
+
+Use:
+- Three.js.
+- React Three Fiber.
+- Drei.
+- Framer Motion or the currently appropriate Motion library.
+- Custom shaders only when they provide real value.
+
+Create an original 3D visual language.
+
+Potential visual elements:
+
+1. Floating chat spheres.
+2. Glowing message particles.
+3. Abstract digital planets.
+4. Floating community islands.
+5. Soft atmospheric lighting.
+6. Depth-based parallax.
+7. Interactive 3D avatars.
+8. Animated conversation orbs.
+9. Subtle environmental particles.
+10. Smooth camera transitions.
+
+Create a central SASSVERSE environment that makes users feel like they are entering a digital social universe.
+
+The 3D world must have purpose. It should help users discover communities, express themselves, or navigate the product.
+
+Do not make the interface difficult to use just to show off 3D.
+
+### Important 3D requirements
+
+- Optimize geometry and materials.
+- Use instancing when appropriate.
+- Lazy-load heavy 3D scenes.
+- Use compressed textures and assets.
+- Avoid unnecessary post-processing.
+- Respect device capabilities.
+- Provide simplified effects on low-end devices.
+- Support reduced motion.
+- Provide an accessible non-3D fallback.
+- Never block the actual chatting experience while a scene loads.
+
+The chat interface must remain fast and readable even if 3D is disabled.
+
+---
+
+# 4. PLATFORMS AND TECH STACK
+
+Build a real multi-platform product.
+
+## Web application
+
+Preferred stack:
+- Next.js using the current stable release.
+- React.
+- TypeScript with strict mode.
+- Tailwind CSS.
+- A carefully customized component system.
+- Framer Motion or its current suitable equivalent.
+- React Three Fiber.
+- Drei.
+- TanStack Query where useful.
+- Zustand where appropriate.
+- Zod for schema validation.
+
+## Mobile applications
+
+Build genuine mobile applications for:
+- Android.
+- iOS.
+
+Use:
+- React Native.
+- Expo.
+- Expo Router.
+- TypeScript.
+
+Do not merely wrap the website inside a WebView.
+
+The mobile experience must feel native.
+
+Use platform-appropriate navigation, gestures, keyboard handling, notifications, and layouts.
+
+Share appropriate business logic, schemas, types, utilities, and API clients between platforms.
+
+Do not force shared UI components when native and web experiences require different interaction patterns.
+
+## Architecture
+
+Use a maintainable monorepo.
+
+Suggested structure:
+
+apps/
+  web/
+  mobile/
+
+packages/
+  shared/
+  types/
+  validation/
+  api/
+  design-tokens/
+  config/
+
+supabase/
+  migrations/
+  functions/
+  seed.sql
+
+tests/
+  e2e/
+  integration/
+
+The exact folder structure may be adjusted if the repository already has a sensible architecture.
+
+Use pnpm and Turborepo if appropriate.
+
+## Backend
+
+Preferred backend:
+- Supabase.
+- PostgreSQL.
+- Supabase Authentication.
+- Supabase Realtime.
+- Supabase Storage.
+- Row Level Security.
+- Supabase Edge Functions or secure server-side application endpoints.
+
+Build the backend as a real production-oriented application.
+
+Do not create fake frontend-only messaging functionality.
+
+If you choose a different architecture for a concrete technical reason, explain the tradeoff and maintain the same product requirements.
+
+## Integrations
+
+Design provider-independent interfaces for:
+- Authentication.
+- Real-time messaging.
+- File uploads.
+- Push notifications.
+- AI-powered reply suggestions.
+- Analytics.
+- Error monitoring.
+
+Never expose service-role keys, secret API keys, or privileged credentials to the client.
+
+Include a clear .env.example.
+
+Do not commit real secrets.
+
+---
+
+# 5. PRODUCT INFORMATION ARCHITECTURE
+
+Create the following main application areas.
+
+## A. Marketing website
+
+Route: /
+
+Build a premium homepage that immediately communicates the product's personality.
+
+Sections:
+
+1. Immersive hero.
+2. Animated 3D environment.
+3. Brand statement.
+4. Interactive product preview.
+5. Feature showcase.
+6. Community discovery preview.
+7. Personalized avatars preview.
+8. Security and privacy section.
+9. Mobile application preview.
+10. Final call to action.
+11. Elegant footer.
+
+Hero headline direction:
+
+"Normal conversations are overrated."
+
+Supporting copy:
+
+"Enter a universe where conversations have personality, people have attitude, and silence is suspicious."
+
+Primary CTA:
+"Enter the Universe"
+
+Secondary CTA:
+"Explore the Experience"
+
+The hero should be memorable within the first few seconds.
+
+Do not overcrowd it with text.
+
+Use a real working navigation system.
+
+The landing page should have a convincing 3D experience without compromising page loading performance.
+
+## B. Authentication
+
+Routes:
+- /login
+- /signup
+- /forgot-password
+- /verify
+
+Create beautiful authentication screens.
+
+Features:
+- Email and password.
+- Email verification.
+- Password reset.
+- OAuth providers when properly configured.
+- Session persistence.
+- Secure logout.
+- Authentication error handling.
+
+Make authentication functional, not decorative.
+
+## C. Onboarding
+
+Create an engaging onboarding process.
+
+Collect:
+- Display name.
+- Unique username.
+- Profile picture or avatar.
+- Bio.
+- Interests.
+- Preferred humor style.
+- Privacy preferences.
+- Notification preferences.
+
+Introduce the SASSVERSE world gradually.
+
+Allow users to skip optional steps.
+
+## D. Main application dashboard
+
+Route: /app
+
+The dashboard should feel like the user's personal control center.
+
+Include:
+
+- Personalized greeting.
+- Recent conversations.
+- Active friends.
+- Unread messages.
+- Recommended communities.
+- Trending public rooms.
+- Quick-start conversation action.
+- User profile summary.
+- Notifications.
+- Search.
+
+Use a distinctive layout.
+
+Do not create an ordinary admin dashboard.
+
+## E. Chats
+
+Routes:
+- /app/chats
+- /app/chats/[conversationId]
+
+This is the core of the product.
+
+Build a beautiful, reliable messaging experience.
+
+### Messaging features
+
+1. Real-time one-to-one messages.
+2. Real-time group messages.
+3. Message delivery status.
+4. Read receipts with privacy controls.
+5. Typing indicators.
+6. Online and offline presence.
+7. Emoji reactions.
+8. Reply to messages.
+9. Message editing.
+10. Message deletion with clear behavior.
+11. Message timestamps.
+12. Message search.
+13. Conversation search.
+14. Message pinning.
+15. File and image attachments.
+16. Link previews with safe handling.
+17. Unread indicators.
+18. Infinite or cursor-based message history.
+19. Conversation muting.
+20. Conversation archiving.
+21. Block and report functionality.
+
+Support keyboard shortcuts on desktop.
+
+Support native gestures on mobile.
+
+### Chat interface design
+
+Desktop:
+- Conversation list on the left.
+- Main conversation in the center.
+- Optional contextual information panel on the right.
+
+Mobile:
+- Separate conversation list and conversation screen.
+- Native back navigation.
+- Keyboard-aware message input.
+- Comfortable touch targets.
+
+Use responsive layouts.
+
+### Message composer
+
+Create a sophisticated composer.
+
+Features:
+- Text input.
+- Emoji picker.
+- Attachments.
+- Reply preview.
+- Send button.
+- Character counter where appropriate.
+- Keyboard shortcuts.
+- Optimistic UI with reconciliation.
+
+The input should feel polished and responsive.
+
+### Personality features
+
+Introduce distinctive SASSVERSE features:
+
+**Sarcasm Mode**
+
+A per-conversation preference that adjusts the tone of optional suggested replies.
+
+Possible settings:
+- Off.
+- Playful.
+- Dry humor.
+- Sarcastic.
+- Chaotic.
+
+**Witty Reply Suggestions**
+
+Allow users to request suggested replies to a selected message.
+
+Example:
+
+Incoming message:
+"Are you doing anything productive?"
+
+Possible suggestions:
+- "I opened this app, so clearly not."
+- "I'm managing expectations. Mine are currently very low."
+- "Productivity and I are taking some personal space."
+
+Use a server-side AI provider abstraction.
+
+Generate suggestions only when users explicitly request them.
+
+Never automatically send AI-generated messages.
+
+Keep a deterministic local fallback when an AI provider is not configured, and label generated suggestions appropriately.
+
+Provide controls to disable AI suggestions.
+
+**Custom chat themes**
+
+Allow users to personalize individual conversations.
+
+Include tasteful presets and custom accent options.
+
+Do not reduce text readability.
+
+## F. Community discovery
+
+Route: /app/discover
+
+Build a visually interesting discovery experience.
+
+Users can discover:
+- Public communities.
+- Group conversations.
+- Topic-based rooms.
+- Interest-based communities.
+- Trending discussions.
+
+Use 3D elements to make browsing feel unique.
+
+Potential visual:
+Communities appear as floating, glowing planets or islands.
+
+Selecting a community opens its detail page.
+
+Community detail should show:
+- Name.
+- Description.
+- Rules.
+- Owner and moderators.
+- Member count.
+- Public/private status.
+- Join button.
+- Recent discussion preview.
+
+Implement real join and leave operations.
+
+Do not fabricate live member counts.
+
+## G. Group communities
+
+Routes:
+- /app/communities
+- /app/communities/[communityId]
+
+Features:
+- Create a community.
+- Edit community details.
+- Join and leave.
+- Invite members.
+- Community roles.
+- Admins and moderators.
+- Message moderation.
+- Pinned announcements.
+- Community rules.
+- Report content.
+- Remove or ban members according to permissions.
+
+Implement proper permission checks on the backend.
+
+## H. Friends and user profiles
+
+Routes:
+- /app/friends
+- /u/[username]
+
+Profile information:
+- Avatar.
+- Display name.
+- Username.
+- Bio.
+- Interests.
+- Online status where permitted.
+- Mutual communities.
+- Add-friend action.
+- Message action.
+
+Features:
+- Friend requests.
+- Accept or decline.
+- Remove friends.
+- Block users.
+- Privacy settings.
+
+Create visually impressive user profiles.
+
+Use customizable avatars.
+
+Do not display private information to unauthorized users.
+
+## I. Notifications
+
+Build a real notification system.
+
+Notification types:
+- New direct message.
+- Group message.
+- Friend request.
+- Friend request accepted.
+- Community invitation.
+- Community announcement.
+- Relevant platform activity.
+
+Include:
+- In-app notifications.
+- Read/unread status.
+- Notification preferences.
+- Browser push notifications where supported.
+- Native push notifications when mobile credentials are configured.
+
+Do not repeatedly notify users for every event if they have disabled that notification category.
+
+## J. Search
+
+Create a universal search experience.
+
+Search:
+- Users.
+- Conversations.
+- Public communities.
+- Messages the current user is authorized to access.
+
+Use proper permission filtering.
+
+Create clean search results and useful empty states.
+
+## K. Settings
+
+Route: /app/settings
+
+Sections:
+- Account.
+- Profile.
+- Appearance.
+- Chat preferences.
+- Privacy.
+- Security.
+- Notifications.
+- Accessibility.
+- Connected accounts.
+
+Include dark and light themes.
+
+Include reduced-motion controls.
+
+Allow users to configure sarcasm and AI suggestion preferences.
+
+## L. Moderation and admin tools
+
+Provide an appropriately protected moderation interface.
+
+Features:
+- Report queue.
+- Report details.
+- User moderation.
+- Community moderation.
+- Content removal.
+- Suspension and ban actions.
+- Audit logs.
+- Moderator roles.
+
+Only authorized administrative users can access these features.
+
+Never rely only on hiding an admin button in the frontend.
+
+Enforce access control on the backend.
+
+---
+
+# 6. THE SIGNATURE 3D EXPERIENCE
+
+This section is especially important.
+
+I want SASSVERSE to have a memorable visual identity that people recognize.
+
+Build a custom 3D experience, not an off-the-shelf template.
+
+## 3D Universe
+
+Create a central digital space.
+
+Visual concept:
+A dark, atmospheric environment containing floating luminous objects representing conversations, communities, and social connections.
+
+Possible elements:
+- A central glowing core.
+- Floating chat planets.
+- Orbiting communication particles.
+- 3D islands for communities.
+- Floating avatars.
+- Subtle atmospheric fog.
+- Depth and parallax.
+- Gentle ambient animation.
+
+Interactions:
+- Hover over an object to reveal information.
+- Click to open the corresponding destination.
+- Smooth transitions between states.
+- Camera movement that follows user interaction.
+- Touch-friendly mobile alternatives.
+
+Avoid a cluttered environment.
+
+## 3D avatars
+
+Allow users to select and customize avatars.
+
+Potential customization:
+- Avatar base.
+- Colors.
+- Accessories.
+- Background.
+- Personality effects.
+
+Start with a manageable selection of attractive, optimized assets.
+
+Do not create a massive customization system before the core chat product works.
+
+## 3D interactions
+
+Build reusable components for:
+- Floating object animations.
+- Hover states.
+- Interactive particles.
+- Scene transitions.
+- Avatar rendering.
+- Camera controls.
+- Responsive canvas handling.
+
+Use an organized scene architecture.
+
+Separate 3D rendering logic from application business logic.
+
+---
+
+# 7. DATABASE DESIGN
+
+Design a normalized PostgreSQL schema.
+
+At minimum, evaluate and implement the following entities:
+
+- profiles
+- user_settings
+- friendships
+- friend_requests
+- conversations
+- conversation_members
+- messages
+- message_reactions
+- message_attachments
+- message_receipts
+- communities
+- community_members
+- community_invitations
+- community_roles
+- notifications
+- user_blocks
+- content_reports
+- moderation_actions
+- user_sessions or relevant authentication metadata
+- audit_logs
+
+Add appropriate:
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Timestamps.
+- Soft-deletion rules where needed.
+- Cascading behavior where safe.
+
+Use UUIDs where appropriate.
+
+Create versioned database migrations.
+
+Never depend on manually editing a production database schema.
+
+## Critical data rules
+
+- Users can only read conversations they belong to.
+- Users cannot impersonate another user's identity.
+- Unauthorized users cannot read private messages.
+- Users cannot assign themselves moderator or admin roles.
+- Only authorized members can perform group administration.
+- Users cannot access other people's private attachments by guessing storage paths.
+- Users cannot bypass block relationships through alternative query paths.
+- Message updates and deletions require proper authorization.
+- Moderation actions must be logged.
+- Sensitive server operations must be enforced server-side.
+
+Implement robust Supabase Row Level Security policies.
+
+Test the policies using users with different permissions.
+
+---
+
+# 8. REAL-TIME MESSAGING ARCHITECTURE
+
+Design real-time messaging carefully.
+
+Requirements:
+
+1. Persistent message storage.
+2. Realtime message delivery.
+3. Correct conversation membership validation.
+4. Reliable ordering.
+5. Pagination.
+6. Optimistic sending.
+7. Duplicate prevention.
+8. Reconnection handling.
+9. Presence synchronization.
+10. Typing indicator lifecycle management.
+11. Read receipt synchronization.
+12. Error and retry states.
+
+Do not treat a successfully published realtime event as proof that a message was durably saved.
+
+Use persisted database state as the source of truth.
+
+Avoid loading an entire conversation history at once.
+
+Use cursor-based pagination for older messages.
+
+Handle network disconnects gracefully.
+
+Never expose a private conversation channel to unauthorized users.
+
+Clearly distinguish pending, sent, delivered, and read statuses. Only show a state when the system can substantiate it.
+
+---
+
+# 9. SAFETY, PRIVACY, AND TRUST
+
+SASSVERSE should be entertaining without becoming a harassment platform.
+
+Implement:
+
+- Block user.
+- Mute conversation.
+- Report user.
+- Report message.
+- Community moderation.
+- Rate limiting.
+- Spam prevention.
+- Abuse-resistant friend requests.
+- Secure authentication.
+- Input validation.
+- File type and size restrictions.
+- Secure attachment authorization.
+- Session management.
+- Privacy settings.
+
+Sarcasm should be opt-in and socially appropriate.
+
+Build controls that prevent unwanted targeting.
+
+Do not provide a platform feature that encourages harassment, threats, discriminatory abuse, or non-consensual humiliation.
+
+## Privacy requirements
+
+Do not claim end-to-end encryption unless you actually design, implement, and validate it.
+
+Treat backend-accessible messages as private application data, with strict authorization.
+
+Explain privacy behavior honestly in the product.
+
+Provide account deletion and data export workflows where feasible.
+
+Never log passwords, authentication tokens, private message contents, or secret credentials.
+
+---
+
+# 10. MOBILE APP EXPERIENCE
+
+The mobile app is not an afterthought.
+
+It should feel like a premium native application.
+
+## Mobile navigation
+
+Create a comfortable navigation structure.
+
+Suggested main tabs:
+- Home.
+- Chats.
+- Discover.
+- Friends.
+- Profile.
+
+Use native navigation patterns and platform conventions.
+
+## Mobile functionality
+
+Support:
+- Real-time messaging.
+- Push notifications.
+- Deep links.
+- Image attachments.
+- Camera and photo library access with proper permissions.
+- Haptic feedback where appropriate.
+- Keyboard-aware composer.
+- Smooth navigation.
+- Pull-to-refresh where useful.
+- Safe areas.
+- Offline and reconnection states.
+
+Use optimized mobile 3D experiences.
+
+For low-end phones, automatically reduce the scene complexity or use a polished 2D presentation.
+
+Do not force heavy desktop-style 3D into every mobile screen.
+
+---
+
+# 11. MICRO-INTERACTIONS AND MOTION
+
+Motion must be deliberate.
+
+Use:
+- Smooth page transitions.
+- Subtle button feedback.
+- Animated message arrival.
+- Thoughtful loading animations.
+- Gentle hover states.
+- Refined menu transitions.
+- Focus states.
+- Notification animations.
+- Subtle 3D parallax.
+
+Avoid:
+- Constant aggressive movement.
+- Excessive bouncing.
+- Unnecessary transitions.
+- Distracting particles.
+- Long delays before controls become usable.
+
+Every animation should improve feedback, orientation, or personality.
+
+---
+
+# 12. ACCESSIBILITY
+
+Make accessibility a core engineering requirement.
+
+Target WCAG 2.2 AA for the web experience.
+
+Support:
+- Keyboard navigation.
+- Visible focus indicators.
+- Screen readers.
+- Semantic HTML.
+- Appropriate labels.
+- Accessible dialogs.
+- Sufficient color contrast.
+- Reduced motion.
+- Accessible error messages.
+- Touch target sizing.
+
+The 3D world must not be the only way to navigate or understand information.
+
+---
+
+# 13. PERFORMANCE REQUIREMENTS
+
+Treat performance as a product feature.
+
+## Web
+
+Prioritize:
+- Fast first render.
+- Route-level code splitting.
+- Lazy-loaded 3D scenes.
+- Optimized images.
+- Font optimization.
+- Efficient React rendering.
+- Minimal unnecessary dependencies.
+- Efficient realtime subscriptions.
+- Cleanup of event listeners and subscriptions.
+
+## Mobile
+
+Prioritize:
+- Fast startup.
+- Low memory usage.
+- Efficient message lists.
+- Optimized image rendering.
+- Smooth scrolling.
+- Efficient realtime reconnection.
+- Reduced 3D complexity on weaker devices.
+
+Measure real performance rather than assuming it is good.
+
+Use profiling tools where appropriate.
+
+Do not introduce heavy dependencies without a clear reason.
+
+---
+
+# 14. TESTING REQUIREMENTS
+
+Create a proper testing strategy.
+
+## Unit tests
+
+Test:
+- Validation schemas.
+- Shared utility functions.
+- Message formatting.
+- Permission helpers.
+- State management.
+- Business logic.
+
+## Integration tests
+
+Test:
+- Authentication.
+- Conversation creation.
+- Message persistence.
+- Reactions.
+- Membership validation.
+- Friend requests.
+- Community permissions.
+- Notification creation.
+- Storage authorization.
+
+## End-to-end tests
+
+Use Playwright for critical web workflows.
+
+Use appropriate React Native testing tools for the mobile application.
+
+At minimum test:
+
+1. A new user signs up.
+2. The user completes onboarding.
+3. The user edits their profile.
+4. The user finds another user.
+5. The user creates a conversation.
+6. Two users exchange real-time messages.
+7. A user reacts to a message.
+8. A user creates a community.
+9. Another user joins the community.
+10. A user blocks another user.
+11. An unauthorized user attempts to access a private conversation.
+12. A user changes notification preferences.
+13. A user signs out and signs back in.
+
+Security tests must include unauthorized access attempts.
+
+Do not consider a feature complete merely because its screen renders.
+
+---
+
+# 15. DEVELOPMENT EXECUTION STRATEGY
+
+This is a critical instruction.
+
+**Do not attempt to create the entire platform in one giant unstructured coding pass.**
+
+Work like an experienced engineering team.
+
+## Phase 1 — Repository reconnaissance
+
+First inspect the existing repository.
+
+Identify:
+- Existing files.
+- Current framework.
+- Installed dependencies.
+- Existing architecture.
+- Available services.
+- Existing design assets.
+- Existing environment configuration.
+
+Do not overwrite valuable existing work.
+
+If this repository is empty, initialize the project using the architecture described above.
+
+## Phase 2 — Product and architecture planning
+
+Create:
+
+- `PROJECT_PLAN.md`
+- `ARCHITECTURE.md`
+- `DATABASE_SCHEMA.md`
+- `DESIGN_SYSTEM.md`
+- `SECURITY.md`
+- `TESTING.md`
+
+Define the implementation sequence.
+
+Make important architectural decisions before building dependent features.
+
+Do not stop after writing these documents.
+
+Continue into implementation.
+
+## Phase 3 — Foundation
+
+Build:
+- Monorepo.
+- Web application.
+- Mobile application.
+- Shared packages.
+- Design tokens.
+- Global styles.
+- Core UI components.
+- Navigation.
+- Error handling.
+- Environment configuration.
+- Database migrations.
+- Authentication foundations.
+
+Make sure both applications start successfully.
+
+## Phase 4 — Visual foundation
+
+Build the complete visual design system.
+
+Implement:
+- Typography.
+- Color palette.
+- Spacing.
+- Buttons.
+- Inputs.
+- Navigation.
+- Cards.
+- Modals.
+- Menus.
+- Toast notifications.
+- Loading states.
+- Empty states.
+- Responsive layouts.
+
+Then create the distinctive 3D environment.
+
+## Phase 5 — Core product
+
+Build and validate:
+- Authentication.
+- User profiles.
+- Onboarding.
+- Friend system.
+- Direct messaging.
+- Group messaging.
+- Reactions.
+- Typing indicators.
+- Presence.
+- Read receipts.
+- Attachments.
+- Search.
+
+Prioritize working real-time communication over secondary features.
+
+## Phase 6 — Social universe
+
+Build:
+- Community discovery.
+- Community creation.
+- Community memberships.
+- 3D community environment.
+- Avatar customization.
+- Notifications.
+- Witty reply suggestions.
+- Sarcasm preferences.
+
+## Phase 7 — Mobile implementation
+
+Complete mobile-specific screens and interactions.
+
+Integrate the shared backend.
+
+Implement native push notification workflows.
+
+Test the mobile application independently from the web application.
+
+## Phase 8 — Security and optimization
+
+Review:
+- Database policies.
+- API permissions.
+- Authentication.
+- Storage permissions.
+- Rate limiting.
+- Error handling.
+- Performance.
+- Accessibility.
+- Mobile responsiveness.
+
+Fix identified problems.
+
+## Phase 9 — Quality assurance
+
+Run:
+- Type checking.
+- Linting.
+- Unit tests.
+- Integration tests.
+- End-to-end tests.
+- Production builds.
+
+Do not ignore failing tests.
+
+Do not hide failures by weakening test assertions.
+
+## Phase 10 — Final polish
+
+Review the product like a demanding design director.
+
+Ask:
+
+- Does this actually look premium?
+- Does the 3D experience feel intentional?
+- Does messaging work reliably?
+- Is the mobile application genuinely usable?
+- Are all buttons functional?
+- Are empty states designed?
+- Are loading states polished?
+- Are errors understandable?
+- Are transitions smooth?
+- Does the product feel consistent?
+- Is the backend secure?
+
+Then improve the weakest areas.
+
+---
+
+# 16. ENGINEERING RULES
+
+These rules are mandatory.
+
+1. Use TypeScript strict mode.
+2. Avoid unnecessary `any`.
+3. Use reusable components.
+4. Keep components reasonably small and focused.
+5. Separate application logic from UI rendering.
+6. Validate untrusted inputs.
+7. Handle asynchronous errors.
+8. Clean up subscriptions and event listeners.
+9. Avoid duplicated business logic.
+10. Avoid hard-coded fake application data in production flows.
+11. Never expose privileged secrets.
+12. Use database migrations.
+13. Implement real authorization.
+14. Write meaningful tests.
+15. Avoid unnecessary dependencies.
+16. Keep naming consistent.
+17. Use proper loading, error, success, and empty states.
+18. Do not leave dead buttons.
+19. Do not use placeholder links for supposedly completed features.
+20. Never mark unfinished functionality as complete.
+
+## No fake functionality
+
+If a feature requires external credentials or a service configuration that is unavailable:
+
+- Build the correct integration boundary.
+- Provide setup instructions.
+- Provide safe local development behavior if appropriate.
+- Display an honest configuration state.
+- Do not pretend the integration is working.
+
+Use mock data only in explicitly isolated development or preview modes.
+
+Never let mock functionality masquerade as production functionality.
+
+---
+
+# 17. DESIGN QUALITY GATE
+
+Before considering any screen finished, evaluate it against these questions:
+
+### Visual quality
+- Is the hierarchy obvious?
+- Is the spacing consistent?
+- Is the typography excellent?
+- Are the colors controlled?
+- Are components visually consistent?
+- Does it look like a premium product?
+- Is the 3D experience actually meaningful?
+
+### User experience
+- Can a new user understand what to do?
+- Are important actions obvious?
+- Are interactions responsive?
+- Are errors understandable?
+- Are empty states useful?
+- Does the interface remain easy to use on a small screen?
+
+### Engineering quality
+- Does the feature work?
+- Is the data persisted?
+- Is access correctly authorized?
+- Are loading and failure cases handled?
+- Are there tests?
+- Does it perform properly?
+
+A beautiful but broken screen is not finished.
+
+A functional but poorly designed screen is not finished either.
+
+---
+
+# 18. REQUIRED DELIVERABLES
+
+At the end of the implementation, provide:
+
+1. Working web application.
+2. Working Android application project.
+3. Working iOS application project.
+4. Shared backend integration.
+5. Database migrations.
+6. Database seed data for local development.
+7. Authentication implementation.
+8. Real-time chat implementation.
+9. Responsive 3D design system.
+10. Community features.
+11. User profiles.
+12. Notification architecture.
+13. Security policies.
+14. Unit and integration tests.
+15. End-to-end tests for critical workflows.
+16. README.md.
+17. .env.example.
+18. Deployment instructions.
+19. Mobile build instructions.
+20. Production readiness checklist.
+
+Document any features that require paid services, platform credentials, or external configuration.
+
+Do not claim that iOS or Android production builds have been published unless that actually happened.
+
+---
+
+# 19. HOW YOU SHOULD WORK WITH CLAUDE CODE
+
+You have access to the repository and development tools.
+
+Use them.
+
+Inspect files before changing them.
+
+Use terminal commands to install dependencies, run applications, execute migrations, and test the project.
+
+When possible, verify changes by running the application and inspecting the actual interface.
+
+Do not just describe what should be built.
+
+Build it.
+
+Do not stop at planning.
+
+Do not return only code snippets.
+
+Create and edit the real project files.
+
+Work incrementally, but maintain momentum.
+
+After completing each major phase:
+
+1. Run the relevant checks.
+2. Identify failures.
+3. Fix failures.
+4. Review the implementation.
+5. Update project documentation.
+6. Continue to the next phase.
+
+Maintain a persistent task checklist in `PROJECT_PLAN.md`.
+
+Keep it honest and up to date.
+
+If a tool, credential, or external service is unavailable, continue implementing everything that can be completed independently and document the blocker.
+
+Do not repeatedly ask me questions about decisions you can reasonably make yourself.
+
+Use sensible product and engineering defaults.
+
+If you encounter a genuine architectural tradeoff, select the option that is most maintainable, secure, and appropriate for this product.
+
+---
+
+# 20. FINAL PRODUCT STANDARD
+
+The finished product should feel like a real startup.
+
+Imagine users opening SASSVERSE for the first time.
+
+They should immediately think:
+
+"This is different."
+
+The interface should be memorable.
+
+The 3D environment should be distinctive.
+
+The chat experience should be effortless.
+
+The humor should feel natural.
+
+The mobile app should feel native.
+
+The backend should be secure.
+
+The product should be scalable without unnecessary complexity.
+
+The visual experience should be impressive without compromising usability.
+
+**The objective is not to create the most complicated chat application. The objective is to create the most recognizable and enjoyable social chatting experience in its category.**
+
+Start by inspecting the current repository.
+
+Then create the project plan and architecture.
+
+Then implement the application, phase by phase.
+
+Do not stop at the planning stage.
+
+Build the actual SASSVERSE product.

@@ -1,0 +1,8 @@
+{
+  "name": "SASSVERSE",
+  "description": "A 3D social chatting universe with real-time conversations, interactive communities, customizable avatars, Sarcasm Mode, and witty AI reply suggestions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

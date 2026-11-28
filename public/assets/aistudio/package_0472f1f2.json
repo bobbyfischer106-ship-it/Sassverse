@@ -1,0 +1,28 @@
+{
+  "name": "sassverse-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SASSVERSE — Premium 3D Social Chatting Universe (Web + Mobile + Supabase)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@sassverse/web",
+    "dev:mobile": "npm run start --workspace=@sassverse/mobile",
+    "build:web": "npm run build --workspace=@sassverse/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
