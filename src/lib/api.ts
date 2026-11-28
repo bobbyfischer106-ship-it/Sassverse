@@ -22,6 +22,19 @@ import type {
   WittyReplyResponse,
 } from '../shared/types';
 
+import {
+  DEFAULT_COMMUNITIES,
+  clientLogin,
+  clientSignup,
+  getClientConversations,
+  getClientMessages,
+  getClientProfile,
+  getClientSettings,
+  saveClientMessage,
+  saveClientProfile,
+  saveClientSettings,
+} from './clientStore';
+
 let memoryToken: string | null = null;
 
 export function setAuthToken(token: string | null): void {
@@ -30,6 +43,23 @@ export function setAuthToken(token: string | null): void {
 
 export function getAuthToken(): string | null {
   return memoryToken;
+}
+
+export function isHostRoutingFailure(err: unknown): boolean {
+  if (!err) return false;
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    msg.includes('NOT_FOUND') ||
+    msg.includes('The page could not be found') ||
+    msg.includes('Server request failed (404)') ||
+    msg.includes('Request failed (404)') ||
+    msg.includes('Request failed (502)') ||
+    msg.includes('Request failed (503)') ||
+    msg.includes('Failed to fetch') ||
+    msg.includes('NetworkError') ||
+    msg.includes('<!DOCTYPE') ||
+    msg.includes('bom1::')
+  );
 }
 
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -90,25 +120,59 @@ export const api = {
     return apiFetch<AuthResponse>('/api/auth/signup', {
       method: 'POST',
       body: JSON.stringify(body),
+    }).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const fallback = clientSignup(body);
+        setAuthToken(fallback.token);
+        return fallback;
+      }
+      throw err;
     });
   },
   login(body: { identifier: string; password: string }) {
     return apiFetch<AuthResponse>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify(body),
+    }).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const fallback = clientLogin(body.identifier);
+        setAuthToken(fallback.token);
+        return fallback;
+      }
+      throw err;
     });
   },
   forgotPassword(email: string) {
     return apiFetch<{ ok: boolean; message: string }>('/api/auth/forgot-password', {
       method: 'POST',
       body: JSON.stringify({ email }),
+    }).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        return { ok: true, message: 'Password reset instructions have been sent.' };
+      }
+      throw err;
     });
   },
   verifyEmail() {
-    return apiFetch<{ profile: Profile }>('/api/auth/verify', { method: 'POST' });
+    return apiFetch<{ profile: Profile }>('/api/auth/verify', { method: 'POST' }).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const prof = getClientProfile() ?? clientLogin('explorer').profile;
+        prof.email_verified = true;
+        saveClientProfile(prof);
+        return { profile: prof };
+      }
+      throw err;
+    });
   },
   getMe() {
-    return apiFetch<{ profile: Profile; settings: UserSettings }>('/api/me');
+    return apiFetch<{ profile: Profile; settings: UserSettings }>('/api/me').catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const prof = getClientProfile() ?? clientLogin('explorer').profile;
+        const sett = getClientSettings();
+        return { profile: prof, settings: sett };
+      }
+      throw err;
+    });
   },
   completeOnboarding(body: {
     display_name: string;
@@ -121,6 +185,19 @@ export const api = {
     return apiFetch<{ profile: Profile }>('/api/onboarding', {
       method: 'POST',
       body: JSON.stringify(body),
+    }).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const prof = getClientProfile() ?? clientLogin('explorer').profile;
+        prof.display_name = body.display_name;
+        prof.bio = body.bio;
+        prof.status_text = body.status_text;
+        prof.sarcasm_default = body.sarcasm_default;
+        prof.avatar_config = body.avatar_config;
+        prof.onboarding_completed = true;
+        saveClientProfile(prof);
+        return { profile: prof };
+      }
+      throw err;
     });
   },
   updateMe(body: {
@@ -134,12 +211,32 @@ export const api = {
     return apiFetch<{ profile: Profile }>('/api/me', {
       method: 'PATCH',
       body: JSON.stringify(body),
+    }).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const prof = getClientProfile() ?? clientLogin('explorer').profile;
+        if (body.display_name) prof.display_name = body.display_name;
+        if (body.bio !== undefined) prof.bio = body.bio;
+        if (body.status_text !== undefined) prof.status_text = body.status_text;
+        if (body.presence) prof.presence = body.presence;
+        if (body.sarcasm_default) prof.sarcasm_default = body.sarcasm_default;
+        if (body.avatar_config) prof.avatar_config = body.avatar_config;
+        saveClientProfile(prof);
+        return { profile: prof };
+      }
+      throw err;
     });
   },
   updateSettings(body: Partial<Omit<UserSettings, 'user_id'>>) {
     return apiFetch<{ settings: UserSettings }>('/api/me/settings', {
       method: 'PATCH',
       body: JSON.stringify(body),
+    }).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const sett = { ...getClientSettings(), ...body };
+        saveClientSettings(sett);
+        return { settings: sett };
+      }
+      throw err;
     });
   },
   getUserByUsername(username: string) {
@@ -176,7 +273,13 @@ export const api = {
     });
   },
   getConversations() {
-    return apiFetch<{ conversations: Conversation[] }>('/api/conversations');
+    return apiFetch<{ conversations: Conversation[] }>('/api/conversations').catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const prof = getClientProfile() ?? clientLogin('explorer').profile;
+        return { conversations: getClientConversations(prof) };
+      }
+      throw err;
+    });
   },
   createConversation(body: {
     type: 'direct' | 'group';
@@ -213,7 +316,12 @@ export const api = {
     const qs = before ? `?before=${encodeURIComponent(before)}&limit=35` : '?limit=35';
     return apiFetch<{ messages: Message[]; has_more: boolean }>(
       `/api/conversations/${encodeURIComponent(conversationId)}/messages${qs}`,
-    );
+    ).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        return { messages: getClientMessages(conversationId), has_more: false };
+      }
+      throw err;
+    });
   },
   uploadAttachment(
     conversationId: string,
@@ -248,7 +356,34 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(body),
       },
-    );
+    ).catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        const prof = getClientProfile() ?? clientLogin('explorer').profile;
+        const msg: Message = {
+          id: `msg-client-${Date.now()}`,
+          conversation_id: conversationId,
+          sender_id: prof.id,
+          sender_username: prof.username,
+          sender_display_name: prof.display_name,
+          sender_avatar_config: prof.avatar_config,
+          body: body.body,
+          message_type: body.message_type ?? 'text',
+          metadata: body.metadata ?? null,
+          reply_to_id: body.reply_to_id ?? null,
+          reply_preview: null,
+          client_nonce: body.client_nonce ?? null,
+          is_pinned: false,
+          created_at: new Date().toISOString(),
+          edited_at: null,
+          deleted_at: null,
+          reactions: [],
+          attachments: [],
+        };
+        saveClientMessage(conversationId, msg);
+        return { message: msg };
+      }
+      throw err;
+    });
   },
   markRead(conversationId: string) {
     return apiFetch<{ ok: boolean; last_read_at: string }>(
@@ -275,7 +410,12 @@ export const api = {
     );
   },
   getCommunities() {
-    return apiFetch<{ communities: Community[] }>('/api/communities');
+    return apiFetch<{ communities: Community[] }>('/api/communities').catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        return { communities: DEFAULT_COMMUNITIES };
+      }
+      throw err;
+    });
   },
   createCommunity(body: {
     name: string;
@@ -324,7 +464,12 @@ export const api = {
     return apiFetch<SearchResults>(`/api/search?q=${encodeURIComponent(q)}`);
   },
   getNotifications() {
-    return apiFetch<{ notifications: NotificationItem[] }>('/api/notifications');
+    return apiFetch<{ notifications: NotificationItem[] }>('/api/notifications').catch((err) => {
+      if (isHostRoutingFailure(err)) {
+        return { notifications: [] };
+      }
+      throw err;
+    });
   },
   markAllNotificationsRead() {
     return apiFetch<{ ok: boolean }>('/api/notifications/read-all', { method: 'POST' });

@@ -36,6 +36,9 @@ import { AvatarBadge } from './three/AvatarCanvas';
 
 function readBrowserPath(): string {
   if (typeof window === 'undefined') return '/';
+  if (window.location.hash && window.location.hash.startsWith('#/')) {
+    return window.location.hash.slice(1) || '/';
+  }
   return window.location.pathname || '/';
 }
 

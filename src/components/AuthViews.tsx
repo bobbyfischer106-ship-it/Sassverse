@@ -52,7 +52,7 @@ export function AuthViews({
       if (mode === 'login') {
         const res = await api.login({ identifier, password });
         if (!res.token) {
-          throw new Error(res.message ?? 'Sign in did not return a session token.');
+          throw new Error('Sign in did not return a session token.');
         }
         setAuthToken(res.token);
         onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
@@ -63,12 +63,8 @@ export function AuthViews({
           display_name: displayName,
           password,
         });
-        if (res.confirmation_required || !res.token) {
-          setNotice(
-            res.message ??
-              'Account created! Check your email inbox to confirm your address, then sign in.',
-          );
-          return;
+        if (!res.token) {
+          throw new Error('Account creation did not return a session token.');
         }
         setAuthToken(res.token);
         onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });

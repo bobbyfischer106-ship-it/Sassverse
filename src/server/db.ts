@@ -42,18 +42,40 @@ const DEFAULT_AVATAR: AvatarConfig = {
   glowIntensity: 0.9,
 };
 
+let singletonDb: DatabaseSync | null = null;
+
 export function openDatabase(dbPath?: string): DatabaseSync {
-  const target = dbPath ?? path.resolve(process.cwd(), '.data', 'sassverse.db');
+  if (!dbPath && singletonDb) {
+    return singletonDb;
+  }
+  const isServerless = Boolean(
+    process.env.VERCEL ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.LAMBDA_TASK_ROOT
+  );
+  const defaultDir = isServerless ? '/tmp' : path.resolve(process.cwd(), '.data');
+  const target = dbPath ?? path.resolve(defaultDir, 'sassverse.db');
   if (target !== ':memory:') {
-    fs.mkdirSync(path.dirname(target), { recursive: true });
+    try {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+    } catch {
+      // directory already exists
+    }
   }
   const db = new DatabaseSync(target);
   db.exec('PRAGMA foreign_keys = ON;');
   if (target !== ':memory:') {
-    db.exec('PRAGMA journal_mode = WAL;');
+    try {
+      db.exec('PRAGMA journal_mode = WAL;');
+    } catch {
+      // ignore WAL pragma failure on ephemeral filesystem
+    }
   }
   initSchema(db);
   seedUniverseIfEmpty(db);
+  if (!dbPath) {
+    singletonDb = db;
+  }
   return db;
 }
 
