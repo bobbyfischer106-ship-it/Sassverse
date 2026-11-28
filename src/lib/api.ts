@@ -42,9 +42,18 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   const res = await fetch(path, { ...init, headers });
   const text = await res.text();
-  const data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  let data: Record<string, unknown> = {};
+  try {
+    data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    if (!res.ok) {
+      const trimmed = text.trim();
+      const errSummary = trimmed.startsWith('<') ? `Server request failed (${res.status})` : trimmed || `Request failed (${res.status})`;
+      throw new Error(errSummary);
+    }
+  }
   if (!res.ok) {
-    throw new Error(String(data.error ?? `Request failed (${res.status})`));
+    throw new Error(String((data.error as string) ?? (text.trim() || `Request failed (${res.status})`)));
   }
   return data as T;
 }
