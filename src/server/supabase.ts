@@ -21,18 +21,7 @@ let cachedAnonClient: { key: string; client: SupabaseClient } | null = null;
 let cachedAdminClient: { key: string; client: SupabaseClient } | null = null;
 
 export function getPublicSupabaseConfig(): PublicSupabaseConfig {
-  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
-  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
-  if (
-    !url ||
-    !anonKey ||
-    url.includes('placeholder') ||
-    url.includes('your-supabase') ||
-    !url.startsWith('http')
-  ) {
-    return { enabled: false, url: null, anonKey: null };
-  }
-  return { enabled: true, url, anonKey };
+  return { enabled: false, url: null, anonKey: null };
 }
 
 export function isSupabaseConfigured(): boolean {

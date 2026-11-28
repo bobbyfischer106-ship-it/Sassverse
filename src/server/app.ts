@@ -377,54 +377,6 @@ export function createSassverseServer(options?: { dbPath?: string }): SassverseS
       return;
     }
 
-    const supabasePublic = getSupabasePublicClient();
-    if (supabasePublic) {
-      try {
-        const { data, error } = await supabasePublic.auth.signUp({
-          email: normEmail,
-          password,
-          options: {
-            data: { username, display_name },
-            emailRedirectTo: process.env.APP_URL ? `${process.env.APP_URL}/login` : undefined,
-          },
-        });
-        if (!error && data.user) {
-          const row = syncSupabaseUserToLocalDb(db, {
-            id: data.user.id,
-            email: data.user.email ?? normEmail,
-            emailConfirmed: Boolean(data.user.email_confirmed_at || data.session),
-            userMetadata: { username, display_name },
-          });
-          const profile = rowToProfile(row);
-          const settings = getUserSettings(db, profile.id);
-          void mirrorProfileToSupabase(profile, settings);
-
-          if (!data.session?.access_token) {
-            res.status(201).json({
-              token: null,
-              profile,
-              settings,
-              confirmation_required: true,
-              message: 'Check your email inbox to confirm your account, then sign in.',
-              auth_provider: 'supabase',
-            });
-            return;
-          }
-
-          res.status(201).json({
-            token: data.session.access_token,
-            profile,
-            settings,
-            confirmation_required: false,
-            auth_provider: 'supabase',
-          });
-          return;
-        }
-      } catch {
-        // Fall back to local database signup
-      }
-    }
-
     const id = newId();
     const createdAt = nowIso();
     const defaultAvatar = {
@@ -459,47 +411,6 @@ export function createSassverseServer(options?: { dbPath?: string }): SassverseS
       return;
     }
     const identifier = parsed.data.identifier.toLowerCase();
-
-    const supabasePublic = getSupabasePublicClient();
-    if (supabasePublic) {
-      try {
-        let targetEmail = identifier.includes('@') ? identifier : '';
-        if (!targetEmail) {
-          const byUsername = db
-            .prepare('SELECT email FROM users WHERE LOWER(username) = ?')
-            .get(identifier) as { email: string } | undefined;
-          targetEmail = byUsername?.email ?? '';
-        }
-
-        if (targetEmail) {
-          const { data, error } = await supabasePublic.auth.signInWithPassword({
-            email: targetEmail,
-            password: parsed.data.password,
-          });
-
-          if (!error && data.session?.access_token && data.user) {
-            const row = syncSupabaseUserToLocalDb(db, {
-              id: data.user.id,
-              email: data.user.email ?? targetEmail,
-              emailConfirmed: Boolean(data.user.email_confirmed_at || data.user.confirmed_at),
-              userMetadata: (data.user.user_metadata ?? {}) as Record<string, unknown>,
-            });
-            const profile = rowToProfile(row);
-            const settings = getUserSettings(db, profile.id);
-            void mirrorProfileToSupabase(profile, settings);
-            res.json({
-              token: data.session.access_token,
-              profile,
-              settings,
-              auth_provider: 'supabase',
-            });
-            return;
-          }
-        }
-      } catch {
-        // Fall back to local database login
-      }
-    }
 
     const row = db
       .prepare('SELECT * FROM users WHERE LOWER(email) = ? OR LOWER(username) = ?')
