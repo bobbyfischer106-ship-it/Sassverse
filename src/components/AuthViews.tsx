@@ -84,24 +84,26 @@ export function AuthViews({
         }
 
         if (supabase && identifier.includes('@')) {
-          const { data, error: signErr } = await supabase.auth.signInWithPassword({
-            email: identifier.trim(),
-            password,
-          });
-          if (signErr || !data.session?.access_token) {
-            throw new Error(signErr?.message ?? 'Invalid email or password.');
+          try {
+            const { data, error: signErr } = await supabase.auth.signInWithPassword({
+              email: identifier.trim(),
+              password,
+            });
+            if (!signErr && data.session?.access_token) {
+              const synced = await api.syncSupabaseSession(data.session.access_token);
+              if (synced.token) {
+                setAuthToken(synced.token);
+                onAuthenticated({
+                  token: synced.token,
+                  profile: synced.profile,
+                  settings: synced.settings,
+                });
+                return;
+              }
+            }
+          } catch {
+            // Fall back to local login
           }
-          const synced = await api.syncSupabaseSession(data.session.access_token);
-          if (!synced.token) {
-            throw new Error('Could not establish session.');
-          }
-          setAuthToken(synced.token);
-          onAuthenticated({
-            token: synced.token,
-            profile: synced.profile,
-            settings: synced.settings,
-          });
-          return;
         }
 
         const res = await api.login({ identifier, password });
@@ -111,51 +113,58 @@ export function AuthViews({
         setAuthToken(res.token);
         onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
       } else if (mode === 'signup') {
+        let supabaseSuccess = false;
         if (supabase) {
-          const { data, error: upErr } = await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: {
-              data: { username: username.trim().toLowerCase(), display_name: displayName.trim() },
-              emailRedirectTo: `${window.location.origin}/login`,
-            },
-          });
-          if (upErr) {
-            throw new Error(upErr.message);
-          }
-          if (data.session?.access_token) {
-            const synced = await api.syncSupabaseSession(data.session.access_token);
-            if (synced.token) {
-              setAuthToken(synced.token);
-              onAuthenticated({
-                token: synced.token,
-                profile: synced.profile,
-                settings: synced.settings,
-              });
+          try {
+            const { data, error: upErr } = await supabase.auth.signUp({
+              email: email.trim(),
+              password,
+              options: {
+                data: { username: username.trim().toLowerCase(), display_name: displayName.trim() },
+                emailRedirectTo: `${window.location.origin}/login`,
+              },
+            });
+            if (!upErr && data.user) {
+              supabaseSuccess = true;
+              if (data.session?.access_token) {
+                const synced = await api.syncSupabaseSession(data.session.access_token);
+                if (synced.token) {
+                  setAuthToken(synced.token);
+                  onAuthenticated({
+                    token: synced.token,
+                    profile: synced.profile,
+                    settings: synced.settings,
+                  });
+                  return;
+                }
+              }
+              setNotice(
+                'Account created! Check your email inbox to confirm your address, then sign in.',
+              );
               return;
             }
+          } catch {
+            // Fall back to local signup
           }
-          setNotice(
-            'Account created! Check your email inbox to confirm your address, then sign in.',
-          );
-          return;
         }
 
-        const res = await api.signup({
-          email,
-          username,
-          display_name: displayName,
-          password,
-        });
-        if (res.confirmation_required || !res.token) {
-          setNotice(
-            res.message ??
-              'Account created! Check your email inbox to confirm your address, then sign in.',
-          );
-          return;
+        if (!supabaseSuccess) {
+          const res = await api.signup({
+            email,
+            username,
+            display_name: displayName,
+            password,
+          });
+          if (res.confirmation_required || !res.token) {
+            setNotice(
+              res.message ??
+                'Account created! Check your email inbox to confirm your address, then sign in.',
+            );
+            return;
+          }
+          setAuthToken(res.token);
+          onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
         }
-        setAuthToken(res.token);
-        onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
       } else if (mode === 'forgot') {
         if (supabase) {
           const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
