@@ -1,7 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, CheckCircle2, Mail, Sparkles } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import { api, setAuthToken } from '../lib/api';
-import { initSupabaseClient } from '../lib/supabase';
 import { SARCASM_MODES } from '../shared/sarcasm';
 import type {
   AvatarAccessory,
@@ -43,20 +42,6 @@ export function AuthViews({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [supabaseReady, setSupabaseReady] = useState(false);
-  const [useMagicLink, setUseMagicLink] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    initSupabaseClient()
-      .then((client) => {
-        if (active && client) setSupabaseReady(true);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -64,48 +49,7 @@ export function AuthViews({
     setNotice(null);
     setBusy(true);
     try {
-      const supabase = await initSupabaseClient();
-
       if (mode === 'login') {
-        if (supabase && useMagicLink) {
-          const targetEmail = identifier.trim();
-          if (!targetEmail.includes('@')) {
-            throw new Error('Enter your email address to receive a magic sign-in link.');
-          }
-          const { error: otpErr } = await supabase.auth.signInWithOtp({
-            email: targetEmail,
-            options: {
-              emailRedirectTo: `${window.location.origin}/login`,
-            },
-          });
-          if (otpErr) throw new Error(otpErr.message);
-          setNotice('Magic sign-in link sent. Open the link in your email to enter SASSVERSE.');
-          return;
-        }
-
-        if (supabase && identifier.includes('@')) {
-          try {
-            const { data, error: signErr } = await supabase.auth.signInWithPassword({
-              email: identifier.trim(),
-              password,
-            });
-            if (!signErr && data.session?.access_token) {
-              const synced = await api.syncSupabaseSession(data.session.access_token);
-              if (synced.token) {
-                setAuthToken(synced.token);
-                onAuthenticated({
-                  token: synced.token,
-                  profile: synced.profile,
-                  settings: synced.settings,
-                });
-                return;
-              }
-            }
-          } catch {
-            // Fall back to local login
-          }
-        }
-
         const res = await api.login({ identifier, password });
         if (!res.token) {
           throw new Error(res.message ?? 'Sign in did not return a session token.');
@@ -113,67 +57,22 @@ export function AuthViews({
         setAuthToken(res.token);
         onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
       } else if (mode === 'signup') {
-        let supabaseSuccess = false;
-        if (supabase) {
-          try {
-            const { data, error: upErr } = await supabase.auth.signUp({
-              email: email.trim(),
-              password,
-              options: {
-                data: { username: username.trim().toLowerCase(), display_name: displayName.trim() },
-                emailRedirectTo: `${window.location.origin}/login`,
-              },
-            });
-            if (!upErr && data.user) {
-              supabaseSuccess = true;
-              if (data.session?.access_token) {
-                const synced = await api.syncSupabaseSession(data.session.access_token);
-                if (synced.token) {
-                  setAuthToken(synced.token);
-                  onAuthenticated({
-                    token: synced.token,
-                    profile: synced.profile,
-                    settings: synced.settings,
-                  });
-                  return;
-                }
-              }
-              setNotice(
-                'Account created! Check your email inbox to confirm your address, then sign in.',
-              );
-              return;
-            }
-          } catch {
-            // Fall back to local signup
-          }
-        }
-
-        if (!supabaseSuccess) {
-          const res = await api.signup({
-            email,
-            username,
-            display_name: displayName,
-            password,
-          });
-          if (res.confirmation_required || !res.token) {
-            setNotice(
-              res.message ??
-                'Account created! Check your email inbox to confirm your address, then sign in.',
-            );
-            return;
-          }
-          setAuthToken(res.token);
-          onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
-        }
-      } else if (mode === 'forgot') {
-        if (supabase) {
-          const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-            redirectTo: `${window.location.origin}/login`,
-          });
-          if (resetErr) throw new Error(resetErr.message);
-          setNotice('Password reset link sent to your email address.');
+        const res = await api.signup({
+          email,
+          username,
+          display_name: displayName,
+          password,
+        });
+        if (res.confirmation_required || !res.token) {
+          setNotice(
+            res.message ??
+              'Account created! Check your email inbox to confirm your address, then sign in.',
+          );
           return;
         }
+        setAuthToken(res.token);
+        onAuthenticated({ token: res.token, profile: res.profile, settings: res.settings });
+      } else if (mode === 'forgot') {
         const res = await api.forgotPassword(email);
         setNotice(res.message);
       }
@@ -313,7 +212,7 @@ export function AuthViews({
                 </>
               )}
 
-              {(mode === 'signup' || (mode === 'login' && !useMagicLink)) && (
+              {(mode === 'signup' || mode === 'login') && (
                 <div>
                   <label className="block text-xs font-medium text-[#a1a1ba]">Password</label>
                   <input
@@ -336,28 +235,11 @@ export function AuthViews({
                 {busy
                   ? 'Working...'
                   : mode === 'login'
-                    ? useMagicLink
-                      ? 'Send Magic Sign-In Link'
-                      : 'Sign In'
+                    ? 'Sign In'
                     : mode === 'signup'
                       ? 'Create Account'
                       : 'Send Reset Link'}
               </button>
-
-              {mode === 'login' && supabaseReady && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUseMagicLink((v) => !v);
-                    setError(null);
-                    setNotice(null);
-                  }}
-                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#11111e] px-4 py-2 text-xs font-medium text-[#c4c4dc] transition hover:border-white/25 hover:text-white"
-                >
-                  <Mail className="h-3.5 w-3.5 text-[#22d3ee]" />
-                  {useMagicLink ? 'Use password instead' : 'Sign in with Email Magic Link'}
-                </button>
-              )}
             </form>
           )}
 
